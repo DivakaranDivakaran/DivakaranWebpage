@@ -1,0 +1,267 @@
+% !TEX root = main.tex
+% Lecture 4: the Cauchy--Riemann equations as "no source, no swirl" (Polya vector fields)
+% The worksheet used in the session (90 min) and its answer key.
+% [together] = worked on the board, [your turn] = students alone, [if time] = for students who finish early.
+\chapter{No source, no swirl: Pólya vector fields}\label{ch:four}
+\phantomsection\addcontentsline{toc}{section}{Session worksheet}
+
+% A blank lattice for drawing a vector field: \lattice{caption}
+\newcommand{\lattice}[1]{%
+\begin{tikzpicture}[scale=1.3]
+  \draw[black!45] (-1.3,0) -- (1.3,0) (0,-1.3) -- (0,1.3);
+  \foreach \x in {-1,-0.5,0,0.5,1} \foreach \y in {-1,-0.5,0,0.5,1} \fill (\x,\y) circle (0.9pt);
+  \node[font=\scriptsize,below] at (1,-1.05) {$1$};
+  \node[font=\scriptsize,left] at (-1.05,1) {$1$};
+  \node[below,font=\small] at (0,-1.35) {#1};
+\end{tikzpicture}}
+
+% A drawn vector field (answer key): \fieldpanel{x-component}{y-component}{arrow scale}{caption}
+% The components are formulas in \x and \y; the origin is skipped.
+\newcommand{\fieldpanel}[4]{%
+\begin{tikzpicture}[scale=1.3,>=stealth]
+  \draw[black!45] (-1.3,0) -- (1.3,0) (0,-1.3) -- (0,1.3);
+  \foreach \x in {-1,-0.5,0,0.5,1} \foreach \y in {-1,-0.5,0,0.5,1} {
+    \fill (\x,\y) circle (0.7pt);
+    \pgfmathsetmacro{\rr}{(\x)*(\x)+(\y)*(\y)}
+    \ifdim\rr pt>0.001pt
+      \pgfmathsetmacro{\u}{#1}\pgfmathsetmacro{\v}{#2}
+      \draw[->,semithick,cool] (\x,\y) -- ++({#3*\u},{#3*\v});
+    \fi
+  }
+  \node[below,font=\small] at (0,-1.35) {#4};
+\end{tikzpicture}}
+
+
+%======================================================================
+
+You have met the Cauchy--Riemann equations $u_x=v_y$, $u_y=-v_x$ as formulas. In Lecture 3 they
+meant that $f$ preserves angles. Today they will mean something about \emph{flows}: no sources and
+no swirl.
+
+A \textbf{vector field} attaches an arrow $V(x,y)$ to each point of the plane. Think of it as the
+velocity of a fluid flowing in the plane.
+
+%----------------------------------------------------------------------
+\ex{Exercise 1. Four vector fields}
+
+\[
+V_1=(x,\,y),\qquad V_2=(-y,\,x),\qquad V_3=(x,\,-y),\qquad V_4=(y,\,x).
+\]
+\begin{enumerate}
+  \item \together Draw $V_1$: at each dot, draw the arrow $\tfrac13V_1$ starting at that dot.\\
+        \yourturn Draw $V_2$, $V_3$ and $V_4$. Describe each in words: does the fluid spread out,
+        swirl round, or neither?
+\end{enumerate}
+\begin{center}
+\lattice{$V_1=(x,y)$}\hfill\lattice{$V_2=(-y,x)$}\hfill\lattice{$V_3=(x,-y)$}\hfill\lattice{$V_4=(y,x)$}
+\end{center}
+
+\begin{routine}[Flux and circulation round a square]
+\begin{minipage}{0.66\linewidth}
+At the midpoint of each edge, let $n$ be the unit normal pointing \emph{out} of the square and $t$ the
+unit vector along the edge, going \emph{anticlockwise}.
+\begin{itemize}
+  \item \textbf{Flux} out of the square: add up $(V\cdot n)\times(\text{edge length})$ over the four
+        edges, using $V$ at the midpoint. It measures how much fluid comes out.
+  \item \textbf{Circulation} round the square: add up $(V\cdot t)\times(\text{edge length})$. It
+        measures how much the fluid swirls round.
+\end{itemize}
+For a linear field $V=(ax+by,\ cx+dy)$, the quantity $V\cdot n$ (or $V\cdot t$) changes steadily
+along an edge, so its average over the edge is its value at the midpoint. So these sums give the true
+total flow across each edge, not an approximation.
+\end{minipage}\hfill
+\begin{minipage}{0.3\linewidth}\centering
+\begin{tikzpicture}[scale=2.1,>=stealth]
+  \draw[thick] (0,0) rectangle (1,1);
+  \foreach \p in {(1,0.5),(0.5,1),(0,0.5),(0.5,0)} \fill \p circle (0.9pt);
+  \draw[->,thick,warm] (1,0.5) -- (1.35,0.5) node[right,font=\small] {$n$};
+  \draw[->,thick,cool] (1,0.5) -- (1,0.82) node[right,font=\small] {$t$};
+  \draw[->,thick,warm] (0.5,1) -- (0.5,1.3); \draw[->,thick,cool] (0.5,1) -- (0.2,1);
+  \draw[->,thick,warm] (0,0.5) -- (-0.3,0.5); \draw[->,thick,cool] (0,0.5) -- (0,0.2);
+  \draw[->,thick,warm] (0.5,0) -- (0.5,-0.3); \draw[->,thick,cool] (0.5,0) -- (0.8,0);
+  \node[font=\scriptsize,below left] at (0,0) {$0$};
+  \node[font=\scriptsize,above right] at (1,1) {$1+i$};
+\end{tikzpicture}
+\end{minipage}
+\end{routine}
+
+\begin{enumerate}[resume]
+  \item \together Find the flux and the circulation of $V_1$ round the unit square
+        $0\le x\le1$, $0\le y\le1$.\\
+        \yourturn Do the same for $V_2$, $V_3$ and $V_4$. Do the numbers match your pictures?
+  \item \yourturn For the general linear field $V=(ax+by,\ cx+dy)$, show that the flux out of the
+        unit square is $a+d$ and the circulation round it is $c-b$.\quad
+        \iftime Show that for a square of side $h$, anywhere in the plane, they are $(a+d)h^2$ and
+        $(c-b)h^2$.
+\end{enumerate}
+
+\begin{routine}[Divergence and curl]
+For a field $V=(V^1,V^2)$:\quad
+$\dv V=\dfrac{\partial V^1}{\partial x}+\dfrac{\partial V^2}{\partial y}$,\qquad
+$\curl V=\dfrac{\partial V^2}{\partial x}-\dfrac{\partial V^1}{\partial y}$.\\[3pt]
+Near a point, any smooth field looks like a linear field (its derivative). So, by (c),
+$\dv V$ is the flux out of a tiny square per unit area, and $\curl V$ is the circulation round it
+per unit area: \emph{divergence measures sources, curl measures swirl.}
+\end{routine}
+
+%----------------------------------------------------------------------
+\ex{Exercise 2. Why the conjugate?}
+
+\begin{enumerate}
+  \item \yourturn The plain vector field of $f=u+iv$ is $(u,v)$. Which of $V_1,\dots,V_4$ is the field
+        of $f(z)=z$? Of $f(z)=\bar z$? Of $f(z)=iz$? Find their divergence and curl.
+  \item \yourturn $z$ is the simplest holomorphic function, and $\bar z$ is not holomorphic at all.
+        What does (a) say about using the plain field $(u,v)$ to recognise holomorphic functions?
+\end{enumerate}
+
+\begin{routine}[The Pólya vector field]
+The \textbf{Pólya field} of $f=u+iv$ is the field of the conjugate: $\;P=\cj{f}=(u,\,-v)$.
+\end{routine}
+
+\begin{enumerate}[resume]
+  \item \together Find the Pólya fields of $z$ and $\bar z$. Which of $V_1,\dots,V_4$ are they?\\
+        \yourturn Find the Pólya fields of $iz$ and $i\bar z$, with their divergence and curl.
+  \item \together Show that for $P=(u,-v)$:
+        \[\dv P=u_x-v_y,\qquad \curl P=-(u_y+v_x).\]
+        So the Cauchy--Riemann equations say exactly: \textbf{$\dv P=0$ and $\curl P=0$}.
+        The Pólya field of a holomorphic function is a flow with no sources and no swirl.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\ex{Exercise 3. Lecture 3's failures, seen as flows}
+
+\together $\bar z$.\quad \yourturn $x+2iy$, $\;x+i(x+y)$ and $x^2+iy$.\quad For each map, find its Pólya
+field, its divergence and curl, and say what the flow does.\\[4pt]
+{\renewcommand{\arraystretch}{2.0}
+\begin{tabularx}{\linewidth}{|c|X|X|X|X|X|}
+\hline
+map & Pólya field $P$ & $\dv P$ & $\curl P$ & what the flow does & which Cauchy--Riemann equation fails?\\ \hline
+$\bar z$ &&&&& \\ \hline
+$x+2iy$ &&&&& \\ \hline
+$x+i(x+y)$ &&&&& \\ \hline
+$x^2+iy$ &&&&& \\ \hline
+\end{tabularx}}
+\begin{enumerate}
+  \item \yourturn Where does the Pólya field of $x^2+iy$ have no sources? Compare with Lecture 3,
+        where you found the points at which this map preserves angles.
+  \item \iftime Every real-linear map can be written $f=\alpha z+\beta\bar z$ with $\alpha,\beta\in\C$.
+        Show that the Pólya field of $\alpha z$ has no divergence and no curl, and that the Pólya
+        field of $\beta\bar z$ has $\dv P=2\operatorname{Re}\beta$ and $\curl P=-2\operatorname{Im}\beta$.
+        So $\dv P-i\curl P=2\beta$: the part $\beta\bar z$ carries all the source and all the swirl.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\ex{Exercise 4. $1/z$: all the source at one point}
+
+\begin{enumerate}
+  \item \together Show that the Pólya field of $1/z$ is
+        \[P=\frac{z}{|z|^2}=\frac{(x,\,y)}{x^2+y^2}.\]
+        It points straight away from $0$ and has length $1/r$ at distance $r$. Sketch it.
+  \item \yourturn Check that $\dv P=0$ and $\curl P=0$ at every $z\neq0$. Why could you have expected
+        this without computing?
+  \item \yourturn On the circle $|z|=r$, $P$ is perpendicular to the circle and has length $1/r$,
+        and the circle has length $2\pi r$. Show that the flux out of the circle is $2\pi$, whatever
+        $r$ is. What is the circulation round it?
+  \item \yourturn How can the flux be $2\pi$ when $\dv P=0$? Think about the ring between two
+        circles $|z|=r_1$ and $|z|=r_2$: what is the flux out of the ring? Where is the source?
+  \item \yourturn Do the same for $i/z$, whose Pólya field is $\dfrac{(y,\,-x)}{x^2+y^2}$: find the
+        flux and the circulation for the circle $|z|=r$. What sits at $0$ this time?
+  \item \iftime For $a/z$ with $a=p+iq$, show that the flux is $2\pi p$ and the circulation is
+        $-2\pi q$, so that $\text{circulation}+i\cdot\text{flux}=2\pi i\,a$. (You will meet this number
+        again when you study complex integration.)
+\end{enumerate}
+
+\begin{routine}[What to take away]
+\begin{itemize}
+  \item The Pólya field of $f=u+iv$ is $P=\cj f=(u,-v)$, and $\dv P=u_x-v_y$, $\curl P=-(u_y+v_x)$.
+  \item So the Cauchy--Riemann equations say: \emph{the Pólya field has no sources and no swirl.}
+  \item Three readings of the same equations: the derivative has the form
+        $\begin{psmallmatrix}a&-b\\ b&a\end{psmallmatrix}$ (Lecture 2); $f$ preserves angles
+        (Lecture 3); the Pólya field is a flow with no sources and no swirl (today).
+  \item A singularity can hide a source or a swirl: $1/z$ is a point source and $i/z$ a point vortex.
+\end{itemize}
+\end{routine}
+
+%======================================================================
+\ifanswers
+\worksheetpart{answer key and notes}{Answer key and notes}{For the instructor}
+
+\begin{keybox}[Suggested timing]
+\textbf{Session (90 min):} Ex.~1 (20) \;·\; Ex.~2 (15) \;·\; Ex.~3 (25) \;·\; Ex.~4 (20) \;·\; wrap-up (10).
+\end{keybox}
+
+\ex{Exercise 1: four vector fields}
+(a) $V_1$: a source, arrows pointing away from $0$ and growing outwards. $V_2$: anticlockwise swirl
+round $0$. $V_3$: a saddle, flowing in along the $y$-axis and out along the $x$-axis. $V_4$: a saddle,
+flowing in along $y=-x$ and out along $y=x$.
+
+\begin{center}
+\fieldpanel{(\x)}{(\y)}{0.33}{$V_1$}\hfill\fieldpanel{-(\y)}{(\x)}{0.33}{$V_2$}\hfill
+\fieldpanel{(\x)}{-(\y)}{0.33}{$V_3$}\hfill\fieldpanel{(\y)}{(\x)}{0.33}{$V_4$}
+\end{center}
+
+(b) For $V_1$, the midpoints $(1,\frac12)$, $(\frac12,1)$, $(0,\frac12)$, $(\frac12,0)$ carry
+$V_1=(1,\frac12)$, $(\frac12,1)$, $(0,\frac12)$, $(\frac12,0)$.
+Flux: $1+1+0+0=2$. Circulation (bottom, right, top, left): $\frac12+\frac12-\frac12-\frac12=0$.\\[2pt]
+{\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & $V_1$ & $V_2$ & $V_3$ & $V_4$\\ \midrule
+flux & $2$ & $0$ & $0$ & $0$\\
+circulation & $0$ & $2$ & $0$ & $0$\\
+\bottomrule
+\end{tabular}}
+
+(c) Flux: right edge $a+\frac b2$, top $\frac c2+d$, left $-\frac b2$, bottom $-\frac c2$; total $a+d$.
+Circulation: bottom $\frac a2$, right $c+\frac d2$, top $-(\frac a2+b)$, left $-\frac d2$; total $c-b$.
+On a square of side $h$ the constant parts cancel in pairs and each remaining term picks up $h^2$.
+
+\ex{Exercise 2: why the conjugate?}
+(a) $z\mapsto V_1$ (divergence $2$, curl $0$); $\bar z\mapsto V_3$ (both $0$); $iz\mapsto V_2$ (curl $2$).\\
+(b) The plain field gets it backwards: the holomorphic $z$ is a source, the non-holomorphic $\bar z$ has
+neither source nor swirl. It cannot recognise holomorphic functions.\\
+(c) $z\mapsto(x,-y)=V_3$; $\bar z\mapsto(x,y)=V_1$; $iz=-y+ix\mapsto(-y,-x)=-V_4$, with no divergence and
+no curl; $i\bar z=y+ix\mapsto(y,-x)=-V_2$, a clockwise swirl with curl $-2$. The holomorphic ones are
+exactly the ones with neither.\\
+(d) $\dv P=u_x+(-v)_y=u_x-v_y$ and $\curl P=(-v)_x-u_y=-(v_x+u_y)$.
+
+\ex{Exercise 3: the failures as flows}
+{\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xcc>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+map & $P$ & $\dv P$ & $\curl P$ & flow & fails\\ \midrule
+$\bar z$ & $(x,\,y)$ & $2$ & $0$ & source & $u_x=v_y$ ($1$ vs $-1$)\\
+$x+2iy$ & $(x,\,-2y)$ & $-1$ & $0$ & sink & $u_x=v_y$ ($1$ vs $2$)\\
+$x+i(x+y)$ & $(x,\,-x-y)$ & $0$ & $-1$ & clockwise swirl & $u_y=-v_x$ ($0$ vs $-1$)\\
+$x^2+iy$ & $(x^2,\,-y)$ & $2x-1$ & $0$ & sink for $x<\frac12$, source for $x>\frac12$ & $u_x=v_y$ except on $x=\frac12$\\
+\bottomrule
+\end{tabularx}}
+
+(a) Exactly on the line $x=\frac12$, the same line on which the map preserved angles in Lecture 3.\\
+(b) With $\alpha=a+ib$: $\alpha z=(ax-by)+i(bx+ay)$, so $P=(ax-by,\,-bx-ay)$ with
+$\dv P=a-a=0$ and $\curl P=-b+b=0$. With $\beta=p+iq$: $\beta\bar z=(px+qy)+i(qx-py)$, so
+$P=(px+qy,\,-qx+py)$ with $\dv P=2p$ and $\curl P=-2q$. Hence $\dv P-i\curl P=2\beta$.
+(For general $f$, $\beta$ is $\partial f/\partial\bar z$, so the Cauchy--Riemann equations are the single
+equation $\partial f/\partial\bar z=0$.)
+
+\ex{Exercise 4: $1/z$}
+(a) $1/z=\bar z/|z|^2$, so $\cj{1/z}=z/|z|^2$.\\
+(b) $\partial_x\frac{x}{x^2+y^2}=\frac{y^2-x^2}{(x^2+y^2)^2}$ and $\partial_y\frac{y}{x^2+y^2}=\frac{x^2-y^2}{(x^2+y^2)^2}$,
+which add to $0$; the curl is $-\frac{2xy}{r^4}+\frac{2xy}{r^4}=0$. Expected, because $1/z$ is holomorphic
+on $\C\setminus\{0\}$.\\
+(c) Flux $=\frac1r\cdot2\pi r=2\pi$; circulation $0$, since $P$ is perpendicular to the circle.\\
+(d) The ring has flux $2\pi-2\pi=0$ out of it: no sources between the circles. All the source sits at
+$0$: a point source of strength $2\pi$.\\
+(e) $P$ is tangent to the circle, clockwise, with length $1/r$: flux $0$, circulation $-2\pi$. A point vortex.\\
+(f) $P=\cj{a/z}=\bar a\,z/|z|^2$. On $|z|=r$ its outward component is $p/r$ and its anticlockwise component
+is $-q/r$, giving flux $2\pi p$ and circulation $-2\pi q$; so circulation $+\,i\,$flux $=2\pi i(p+iq)$.
+\emph{Note for later:} for any $f$ and closed curve $\gamma$, $\oint_\gamma f\,dz$ equals the
+circulation plus $i$ times the flux of the Pólya field (Pólya; see Braden 1987). So this is
+$\oint a/z\,dz=2\pi i\,a$, the residue in disguise.
+
+\begin{center}
+\fieldpanel{(\x)/((\x)*(\x)+(\y)*(\y))}{(\y)/((\x)*(\x)+(\y)*(\y))}{0.14}{Pólya field of $1/z$}\qquad
+\fieldpanel{(\y)/((\x)*(\x)+(\y)*(\y))}{-(\x)/((\x)*(\x)+(\y)*(\y))}{0.14}{Pólya field of $i/z$}
+\end{center}
+
+\fi

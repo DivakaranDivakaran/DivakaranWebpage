@@ -1,0 +1,355 @@
+% !TEX root = main.tex
+% Lecture 3: curves, grids and angles -- what f' does, where it vanishes, and how maps fail
+% The worksheet used in the session (90 min) and its answer key.
+% [together] = worked on the board, [your turn] = students alone, [if time] = for students who finish early.
+\chapter{Curves, grids and angles}\label{ch:three}
+\phantomsection\addcontentsline{toc}{section}{Session worksheet}
+
+% A polar plotting disc with rays every 45 degrees: \polarplot{radius label}{caption}
+\newcommand{\polarplot}[2]{%
+\begin{tikzpicture}
+  \draw[gray!40] (0,0) circle (1.2);
+  \draw[cool!70,thick] (0,0) circle (2.4);
+  \foreach \a in {0,45,...,315} {
+    \draw[gray!45] (0,0) -- (\a:2.6);
+    \node[font=\scriptsize,gray!90!black] at (\a:2.95) {$\a^\circ$};
+  }
+  \fill (0,0) circle (1.2pt);
+  \node[font=\small,fill=white,inner sep=1pt] at (0.62,-0.17) {#1};
+  \node[anchor=north,font=\small] at (0,-3.25) {#2};
+\end{tikzpicture}}
+
+
+%======================================================================
+
+Let $z(t)$ be a curve with $z(0)=z_0$ and tangent vector $z'(0)=v$. If $f$ is complex
+differentiable at $z_0$, the chain rule gives
+\[
+  \frac{d}{dt}\,f\big(z(t)\big)\Big|_{t=0}=f'(z_0)\,v .
+\]
+So $f'(z_0)$ acts on \emph{tangent vectors}: it turns them by $\arg f'(z_0)$ and stretches them by
+$|f'(z_0)|$. If $f'(z_0)\neq0$, two curves crossing at $z_0$ at an angle $\alpha$ have images
+crossing at $f(z_0)$ at the same angle $\alpha$, turned the same way.
+
+
+\ex{Exercise 1. $z^2$ and the Cartesian grid}
+
+\begin{enumerate}
+  \item \together Show that $z^2$ maps the vertical line $x=a$ ($a\neq0$) onto the parabola
+        $u=a^2-\dfrac{v^2}{4a^2}$.\\
+        \yourturn Show that it maps the horizontal line $y=b$ ($b\neq0$) onto the parabola
+        $u=\dfrac{v^2}{4b^2}-b^2$. Sketch the images of the lines in the left-hand figure on the
+        right-hand grid, drawing images of vertical lines solid and of horizontal lines dashed. Which lines have the same image, and why?
+  \item \together At $z_0=1+i$: find the tangent vectors, at $z_0^2$, of the images of the vertical
+        and the horizontal line through $z_0$. Show that they are perpendicular and have the same
+        length. By what angle has the horizontal direction been turned?\\
+        \yourturn Do the same at $z_0=\tfrac12+i$, and then at a general point $z_0=a+ib\neq0$.
+  \item \yourturn Do the same for the diagonal line $z_0+t(1+i)$ through $z_0$. Is the
+        $45^\circ$ angle with the horizontal line kept? Compare your three tangent vectors with
+        $f'(z_0)\cdot1$, $f'(z_0)\cdot i$ and $f'(z_0)(1+i)$.
+  \item \yourturn What are the images of the axes $x=0$, $y=0$ and of the diagonals $y=\pm x$?
+        What has happened to the angles between them at $0$? Why does the chain-rule fact at the start say nothing here?
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.25]
+  \draw[step=0.5,black!30,very thin] (-1.8,-1.8) grid (1.8,1.8);
+  \draw[->,black!70] (-1.9,0) -- (1.95,0) node[right,font=\small,black] {$x$};
+  \draw[->,black!70] (0,-1.9) -- (0,1.95) node[above,font=\small,black] {$y$};
+  \foreach \a in {-1.5,-1,-0.5,0.5,1,1.5} {
+    \draw[warm,thick] (\a,-1.5) -- (\a,1.5);
+    \draw[cool,thick,dashed] (-1.5,\a) -- (1.5,\a);
+  }
+  \foreach \a/\l in {-1/{-1},1/1} {
+    \node[font=\scriptsize,below] at (\a,-1.55) {$\l$};
+    \node[font=\scriptsize,left] at (-1.55,\a) {$\l$};
+  }
+  \node[anchor=north,font=\small] at (0,-2.05) {\begin{tabular}{c}$z$-plane: $x=\pm\tfrac12,\pm1,\pm\tfrac32$ (solid)\\ and $y=\pm\tfrac12,\pm1,\pm\tfrac32$ (dashed)\end{tabular}};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=0.78]
+  \draw[step=0.5,black!25,very thin] (-3,-4.75) grid (3,4.75);
+  \draw[step=1,black!45,thin] (-3,-4.75) grid (3,4.75);
+  \draw[->,black] (-3.1,0) -- (3.2,0) node[right,font=\small] {$u$};
+  \draw[->,black] (0,-4.85) -- (0,4.95) node[above,font=\small] {$v$};
+  \foreach \a in {-2,2} \node[font=\scriptsize,below] at (\a,0) {$\a$};
+  \foreach \a in {-4,-2,2,4} \node[font=\scriptsize,left] at (0,\a) {$\a$};
+  \node[anchor=north,font=\small] at (0,-5.0) {$w$-plane: sketch the images here};
+\end{tikzpicture}
+\end{center}
+
+%----------------------------------------------------------------------
+\ex{Exercise 2. $z^2$, $z^3$ and the polar grid: a critical point}
+
+\begin{enumerate}
+  \item \together Writing $z=re^{i\theta}$, describe the images under $z^n$ of the circle $|z|=r$
+        and of the ray $\arg z=\theta$.\\
+        \yourturn Sketch, under $z^2$ and under $z^3$, the images of the rays at
+        $0^\circ,30^\circ,60^\circ,90^\circ$ and of the circles $r=\tfrac12,1,\tfrac32$.
+  \item \yourturn Away from $0$, do the images of rays and circles still cross at right angles?
+        Compare the stretching in the two directions: along a ray, $r\mapsto r^n$ stretches by
+        $\frac{d}{dr}r^n$; along a circle, an arc of angle $\Delta\theta$ on $|z|=r$ has length
+        $r\,\Delta\theta$, and its image is an arc of angle $n\,\Delta\theta$ on $|w|=r^n$.
+        Show that both stretching factors are $nr^{n-1}$, and compare with $|f'(z)|$.
+  \item \yourturn At $0$: two rays meeting at an angle $\alpha$ have images meeting at what angle?
+        Number the rays $0^\circ,30^\circ,60^\circ,90^\circ$ in order. Are their images still in
+        anticlockwise order?
+  \item \yourturn Take the eight points $p_k=\tfrac12e^{ik\pi/4}$, $k=0,\dots,7$. Fill in the
+        arguments of $p_k^2$ and $p_k^3$ (in degrees, between $0^\circ$ and $360^\circ$).\\[3pt]
+  {\renewcommand{\arraystretch}{1.8}
+  \begin{tabularx}{\linewidth}{|l|*{8}{>{\centering\arraybackslash}X|}}
+  \hline
+  $k$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\ \hline
+  $\arg p_k$ & $0^\circ$ & $45^\circ$ & $90^\circ$ & $135^\circ$ & $180^\circ$ & $225^\circ$ & $270^\circ$ & $315^\circ$\\ \hline
+  $\arg p_k^2$ &&&&&&&& \\ \hline
+  $\arg p_k^3$ &&&&&&&& \\ \hline
+  \end{tabularx}}\\[4pt]
+  Plot the images below, label them $0,1,\dots,7$ and join them in order $0\to1\to\dots\to7\to0$.
+  How many times does each path go round $0$? For a small $w\neq0$, how many solutions near $0$ do
+  $z^2=w$ and $z^3=w$ have?
+\end{enumerate}
+\begin{center}
+\polarplot{$\tfrac14$}{images $p_k^2$ (all on $|w|=\tfrac14$)}\qquad
+\polarplot{$\tfrac18$}{images $p_k^3$ (all on $|w|=\tfrac18$)}
+\end{center}
+\begin{enumerate}[resume]
+  \item \yourturn Sketch the image of the quarter disc $\{z:|z|\le1,\ 0\le\arg z\le\pi/2\}$ under $z^2$
+        and under $z^3$. Which sector is mapped onto the whole disc $|w|\le1$ by $z^2$? By $z^3$?
+  \item \iftime Find all $z\in\C$ with $z^3=0.001$, and all $x\in\R$ with $x^3=0.001$. On $\R$,
+        $x\mapsto x^3$ is injective although its derivative vanishes at $0$. Is $z\mapsto z^3$
+        injective on any disc around $0$?
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\ex{Exercise 3. Ways to fail: one grid is not enough}
+
+We test four maps ($z=x+iy$):
+\[
+f_0=\bar z,\qquad f_1=x+2iy,\qquad f_2=x^2+iy,\qquad f_3=x+i(x+y).
+\]
+\together $f_0$.\quad \yourturn $f_1$ and $f_2$.\quad \iftime $f_3$.\quad For each map:
+\begin{enumerate}
+  \item \textbf{Cartesian test.} Find the images of the lines $x=a$ and $y=b$. Do they cross at right angles?
+  \item \textbf{Diagonal test.} Find the images of the lines $y=x+c$ and $y=-x+c$
+        (for $f_2$, just their tangent vectors at a point $x_0+iy_0$). Do they cross at right angles?
+  \item \textbf{Orientation test.} Is the turn from the image of the horizontal direction to the
+        image of the vertical direction still anticlockwise?
+\end{enumerate}
+{\renewcommand{\arraystretch}{2.0}
+\begin{tabularx}{\linewidth}{|c|X|X|X|X|X|}
+\hline
+map & Cartesian test & diagonal test & orientation test & Jacobian & which Cauchy--Riemann equation fails?\\ \hline
+$f_0$ &&&&& \\ \hline
+$f_1$ &&&&& \\ \hline
+$f_2$ &&&&& \\ \hline
+$f_3$ &&&&& \\ \hline
+\end{tabularx}}
+\begin{enumerate}[resume]
+  \item \yourturn Find all points where $f_2$ passes the diagonal test. Which of them also pass the
+        orientation test? Compare with the points where the Cauchy--Riemann equations hold.
+\end{enumerate}
+
+\begin{routine}[Why two grids are enough]
+Let $c_1,c_2$ be the columns of the Jacobian at $z_0$: they are the images of the directions $1$ and $i$.
+The images of the diagonal directions $1+i$ and $1-i$ are $c_1+c_2$ and $c_1-c_2$. So
+\[
+\text{Cartesian test}\iff c_1\cdot c_2=0,\qquad
+\text{diagonal test}\iff (c_1+c_2)\cdot(c_1-c_2)=|c_1|^2-|c_2|^2=0 .
+\]
+\end{routine}
+\begin{enumerate}[resume]
+  \item \yourturn Show that both tests together force $c_2$ to be $c_1$ turned by $+90^\circ$ or
+        by $-90^\circ$, so that the Jacobian is
+        $\begin{psmallmatrix}a&-b\\ b&a\end{psmallmatrix}$ or
+        $\begin{psmallmatrix}a&b\\ b&-a\end{psmallmatrix}$. Which one passes the orientation test?
+        Compare with the Cauchy--Riemann equations and with the theorem from Lecture 2.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\ex{Exercise 4. $1/z$ is two reflections}
+
+\begin{routine}[A fact from plane geometry]
+Let $R_1,R_2$ be the reflections in lines $L_1,L_2$. Each reverses orientation; the composite
+$R_2\circ R_1$ (first $R_1$, then $R_2$) preserves it.
+\begin{itemize}
+  \item If $L_1\parallel L_2$ at distance $d$, then $R_2\circ R_1$ is a \textbf{translation} by $2d$,
+        perpendicular to the lines, in the direction from $L_1$ to $L_2$.
+  \item If $L_1,L_2$ meet at $P$ and the angle from $L_1$ to $L_2$ is $\alpha$, then
+        $R_2\circ R_1$ is a \textbf{rotation} about $P$ by $2\alpha$.
+\end{itemize}
+You may have met this in the lectures on isometries of the plane.
+\end{routine}
+
+\begin{enumerate}
+  \item \together Complex conjugation $\bar z$ is the reflection in the real axis. What does it do
+        to the circles and to the rays of the polar grid? To the order of the rays?
+  \item \together The \textbf{inversion in the unit circle} is
+        \[J(z)=\frac{z}{|z|^2},\qquad\text{that is,}\qquad J(re^{i\theta})=\tfrac1r\,e^{i\theta}.\]
+        \yourturn Compute $J(2)$, $J(2i)$, $J(1+i)$, $J(\tfrac12)$ and $J\big(\tfrac{1+i}2\big)$.
+        Which points does $J$ fix? What is $J(J(z))$? What does $J$ do to each ray and to each
+        circle of the polar grid? Number the circles $r=\tfrac12,1,2$ from the inside out: what
+        happens to their order? Does $J$ preserve orientation?
+  \item \yourturn Stretching of $J$ at radius $r$: along a ray, $\big|\frac{d}{dr}\frac1r\big|$;
+        along a circle, an arc of length $r\,\Delta\theta$ goes to an arc of length
+        $\frac1r\Delta\theta$. Show that both factors are $1/r^2$. What does this say about the
+        sizes of angles? Is $J$ holomorphic?
+  \item \yourturn At a point of the unit circle, $J$ fixes the circle pointwise and sends the ray
+        through the point to itself by $r\mapsto1/r$. Show that its effect on tangent vectors
+        there is the reflection in the tangent line.
+  \item \yourturn Show that $\dfrac1z=\cj{J(z)}$ and $\dfrac1{re^{i\theta}}=\dfrac1r\,e^{-i\theta}$.
+        What does $1/z$ do to the order of the rays and of the circles? To orientation? What are
+        the stretching factors? Compare with $|f'(z)|$ for $f(z)=1/z$.
+  \item \yourturn Near $i$, the map $1/z$ is ``reflect in the tangent line $y=1$, then in the real
+        axis''. Use the fact in the box to predict $f'(i)$, then check by computing it.
+        Repeat at $z_0=1$.\quad \iftime Repeat at $z_0=e^{i\pi/4}$.
+\end{enumerate}
+
+\begin{routine}[What to take away]
+\begin{itemize}
+  \item $f'(z_0)$ acts on tangent vectors: it turns them by $\arg f'(z_0)$ and stretches them by
+        $|f'(z_0)|$. Where $f'(z_0)\neq0$, curves crossing at an angle $\alpha$ have images crossing
+        at $\alpha$, turned the same way.
+  \item Where $f'(z_0)=0$ things change completely: $z^n$ multiplies angles at $0$ by $n$ and is
+        $n$-to-$1$ near $0$.
+  \item One orthogonal grid going to an orthogonal grid proves nothing. The Cartesian and diagonal
+        tests together check the sizes of angles; the orientation test separates conformal maps
+        from reflections. All three together are the Cauchy--Riemann equations.
+  \item Reflections keep the sizes of angles but reverse orientation. $1/z$ is two reflections, so
+        it keeps orientation.
+\end{itemize}
+\end{routine}
+
+%======================================================================
+\ifanswers
+\worksheetpart{answer key and notes}{Answer key and notes}{For the instructor}
+
+\begin{keybox}[Suggested timing]
+\textbf{Session (90 min):} Ex.~1 (20) \;·\; Ex.~2 (25) \;·\; Ex.~3 (20) \;·\; Ex.~4 (20) \;·\; wrap-up (5).\\
+Everything is set up for individual work: do the \together items on the board, give the class time
+for the matching \yourturn items, and use \iftime items for students who finish early.
+\end{keybox}
+
+\ex{Exercise 1: $z^2$ and the Cartesian grid}
+(a) $x=a$: $u=a^2-y^2$, $v=2ay$, so $y=v/2a$ and $u=a^2-v^2/4a^2$, a parabola opening to the left
+with vertex $a^2$. $y=b$: $u=x^2-b^2$, $v=2bx$, so $u=v^2/4b^2-b^2$, opening to the right with
+vertex $-b^2$. All these parabolas have their focus at $0$. The lines $x=\pm a$ have the same
+image, as do $y=\pm b$, because $(-z)^2=z^2$: the map is $2$-to-$1$.
+
+(b) Vertical line through $a+ib$: $\frac{d}{dy}(a^2-y^2,\,2ay)=(-2b,\,2a)$. Horizontal line:
+$\frac{d}{dx}(x^2-b^2,\,2bx)=(2a,\,2b)$. Their dot product is $0$, both have length
+$2\sqrt{a^2+b^2}=2|z_0|$, and the horizontal direction is turned to the direction of $z_0$, i.e.\ by
+$\arg z_0$.
+At $1+i$: $(2,2)$ and $(-2,2)$, length $2\sqrt2$, turn $45^\circ$.
+At $\tfrac12+i$: $(1,2)$ and $(-2,1)$, length $\sqrt5=2|z_0|$, turn $\arctan2\approx63.4^\circ$.
+
+(c) $\frac{d}{dt}\big((a+t)^2-(b+t)^2,\ 2(a+t)(b+t)\big)\big|_{t=0}=\big(2(a-b),\,2(a+b)\big)$, which is
+$2z_0(1+i)$; at $1+i$ it is $(0,4)$. It makes $45^\circ$ with $(2a,2b)$. The three tangent vectors are
+$2z_0\cdot1$, $2z_0\cdot i$, $2z_0(1+i)$, i.e.\ $f'(z_0)$ times the original directions.
+
+(d) $x=0$ goes to the negative real axis ($-y^2$), $y=0$ to the positive real axis, $y=\pm x$ to the
+positive and negative imaginary axis ($\pm2ix^2$). At $0$ the angles are doubled: $90^\circ$ becomes
+$180^\circ$ and $45^\circ$ becomes $90^\circ$. The chain-rule fact gives nothing because $f'(0)=0$: all
+tangent vectors at $0$ are sent to $0$.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+  \draw[step=1,black!20,very thin] (-3,-4.5) grid (3,4.5);
+  \draw[->,black!70] (-3.1,0) -- (3.2,0) node[right,font=\small,black] {$u$};
+  \draw[->,black!70] (0,-4.6) -- (0,4.7) node[above,font=\small,black] {$v$};
+  \foreach \a in {0.5,1,1.5} {
+    \draw[warm,thick,domain=-1.5:1.5,smooth,variable=\t] plot ({\a*\a-\t*\t},{2*\a*\t});
+    \draw[cool,thick,dashed,domain=-1.5:1.5,smooth,variable=\t] plot ({\t*\t-\a*\a},{2*\a*\t});
+  }
+  \fill (0,2) circle (2pt);
+  \draw[->,very thick,cool] (0,2) -- (0.9,2.9) node[right,font=\small,fill=white,inner sep=1.5pt] {$(2,2)$};
+  \draw[->,very thick,warm] (0,2) -- (-0.9,2.9) node[left,font=\small,fill=white,inner sep=1.5pt] {$(-2,2)$};
+  \node[font=\small,anchor=west,fill=white,inner sep=1.5pt] at (0.25,1.75) {$2i=(1+i)^2$};
+\end{tikzpicture}
+\end{center}
+\emph{For the board:} images of $x=\pm\tfrac12,\pm1,\pm\tfrac32$ (solid) and $y=\pm\tfrac12,\pm1,\pm\tfrac32$
+(dashed) under $z^2$, with the image tangent vectors at $(1+i)^2=2i$ (scaled down).
+
+\ex{Exercise 2: the polar grid and the critical point}
+(a) $|z|=r$ goes to $|w|=r^n$, traversed $n$ times; the ray at $\theta$ goes to the ray at $n\theta$.
+Rays $0^\circ,30^\circ,60^\circ,90^\circ$ go to $0^\circ,60^\circ,120^\circ,180^\circ$ ($z^2$) and
+$0^\circ,90^\circ,180^\circ,270^\circ$ ($z^3$). Circles $r=\tfrac12,1,\tfrac32$ go to
+$r=\tfrac14,1,\tfrac94$ ($z^2$) and $\tfrac18,1,\tfrac{27}8$ ($z^3$).
+
+(b) Yes: rays and circles centred at $0$ always cross at right angles. Radial factor
+$\frac{d}{dr}r^n=nr^{n-1}$; angular factor $r^n\cdot n\Delta\theta/(r\Delta\theta)=nr^{n-1}$; and
+$|f'(z)|=n|z|^{n-1}$. Equal stretching in the two directions is the second half of conformality.
+
+(c) $n\alpha$. The images of the numbered rays are still in anticlockwise order: orientation is kept,
+even at the critical point.
+
+(d) $|p_k^2|=\tfrac14$, $|p_k^3|=\tfrac18$.\\[2pt]
+{\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l*{8}{c}@{}}
+\toprule
+$k$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\ \midrule
+$\arg p_k^2$ & $0^\circ$ & $90^\circ$ & $180^\circ$ & $270^\circ$ & $0^\circ$ & $90^\circ$ & $180^\circ$ & $270^\circ$\\
+$\arg p_k^3$ & $0^\circ$ & $135^\circ$ & $270^\circ$ & $45^\circ$ & $180^\circ$ & $315^\circ$ & $90^\circ$ & $225^\circ$\\
+\bottomrule
+\end{tabular}}\\[2pt]
+The paths go round $2$ and $3$ times, so $z^2=w$ and $z^3=w$ have $2$ and $3$ solutions near $0$.
+
+(e) Under $z^2$ the quarter disc becomes the upper half disc; under $z^3$, the part with
+$0\le\arg w\le3\pi/2$. Sectors of angle $\pi$ (for $z^2$) and $2\pi/3$ (for $z^3$) map onto the whole disc.
+
+(f) $z=0.1,\ -0.05\pm0.0866i$; on $\R$ only $x=0.1$. On $\R$, $x^2$ folds the line but $x^3$ is
+injective; on $\C$, $z^2$ and $z^3$ are both many-to-one near $0$. A vanishing derivative is far more
+drastic for complex functions.
+
+\ex{Exercise 3: ways to fail}
+{\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+map & Cartesian test & diagonal test & orientation & Jacobian; Cauchy--Riemann\\ \midrule
+$\bar z$ & \yes\ lines go to vertical and horizontal lines & \yes\ slopes $1,-1$ become $-1,1$ & \no\ $1\mapsto1$, $i\mapsto-i$: the turn is clockwise &
+  $\begin{psmallmatrix}1&0\\0&-1\end{psmallmatrix}$; $u_x=1\neq v_y=-1$\\
+$x+2iy$ & \yes\ & \no\ slopes $1,-1$ become $2,-2$: the diagonals meet at about $127^\circ$ (or $53^\circ$) & \yes &
+  $\begin{psmallmatrix}1&0\\0&2\end{psmallmatrix}$; $u_x\neq v_y$\\
+$x^2+iy$ & \yes\ $x=\pm a$ both go to $u=a^2$; $y=b$ goes to a ray, traversed twice & \no\ except on $x=\pm\tfrac12$; at $1+i$ the diagonals meet at about $53^\circ$ & \yes\ for $x>0$, \no\ for $x<0$ &
+  $\begin{psmallmatrix}2x&0\\0&1\end{psmallmatrix}$; CR iff $x=\tfrac12$\\
+$x+i(x+y)$ & \no\ horizontal lines become lines of slope $1$: $45^\circ$ & \no\ about $63^\circ$ & \yes &
+  $\begin{psmallmatrix}1&0\\1&1\end{psmallmatrix}$; $u_y=0\neq-v_x=-1$\\
+\bottomrule
+\end{tabularx}}
+
+(d) The images of $1+i$ and $1-i$ at $x_0+iy_0$ are $(2x_0,1)$ and $(2x_0,-1)$, with dot product
+$4x_0^2-1$: the diagonal test passes exactly on $x_0=\pm\tfrac12$. The orientation test needs
+$\det=2x_0>0$. So the map is conformal exactly on the line $x=\tfrac12$, which is where the
+Cauchy--Riemann equations hold. On $x=-\tfrac12$ it passes both grid tests but reverses orientation:
+there it behaves like a reflection. That line is a good illustration of why the third test is needed.
+
+(e) As complex numbers, $c_1\cdot c_2=0$ and $|c_1|=|c_2|$ mean $c_2=\pm i\,c_1$. With $c_1=a+ib$:
+$c_2=ic_1=-b+ia$ gives $\begin{psmallmatrix}a&-b\\ b&a\end{psmallmatrix}$, with determinant $a^2+b^2>0$:
+exactly the Cauchy--Riemann form. $c_2=-ic_1=b-ia$ gives $\begin{psmallmatrix}a&b\\ b&-a\end{psmallmatrix}$,
+with determinant $-(a^2+b^2)<0$: a rotation followed by a reflection. This is the theorem from Lecture 2,
+reached by testing just two right angles.
+
+\ex{Exercise 4: $1/z$ as two reflections}
+(a) Circles go to themselves; the ray at $\theta$ goes to the ray at $-\theta$, so the order of the
+rays is reversed.
+
+(b) $J(2)=\tfrac12$, $J(2i)=\tfrac i2$, $J(1+i)=\tfrac{1+i}2$, $J(\tfrac12)=2$, $J(\tfrac{1+i}2)=1+i$.
+$J$ fixes the unit circle pointwise, $J\circ J=\mathrm{id}$, and it swaps the inside (minus $0$) with
+the outside. Each ray goes to itself (traversed inwards); the circle of radius $r$ goes to radius $1/r$,
+so the circles $\tfrac12,1,2$ come out in the order $2,1,\tfrac12$. The rays keep their order, so
+orientation is reversed.
+
+(c) Both factors are $1/r^2$, so $J$ keeps the sizes of angles. It reverses orientation, so it is not
+holomorphic: it is a ``curved reflection''. (One can check $u_x=-v_y$ for $J$.)
+
+(d) The tangent direction along the circle is kept, since the circle is fixed pointwise; the radial
+direction is reversed, since $\frac{d}{dr}\frac1r=-1$ at $r=1$. That is the reflection in the tangent line.
+
+(e) $\cj{J(z)}=\bar z/|z|^2=\bar z/(z\bar z)=1/z$. Both the rays and the circles have their order
+reversed; two reversals keep orientation. Both stretching factors are $1/r^2=|{-1/z^2}|$.
+
+(f) At $i$ the tangent line $y=1$ is parallel to the real axis, so on tangent vectors the two
+reflections cancel: $f'(i)=1$. As maps, they give the translation by $-2i$, and indeed $i\mapsto-i$.
+At $1$ the tangent line $x=1$ is perpendicular to the real axis: rotation by $180^\circ$, $f'(1)=-1$.
+At $e^{i\pi/4}$ the tangent makes $135^\circ$ with the real axis: rotation by
+$2(0^\circ-135^\circ)=-270^\circ\equiv90^\circ$, and $f'(e^{i\pi/4})=-e^{-i\pi/2}=i$.
+
+\fi

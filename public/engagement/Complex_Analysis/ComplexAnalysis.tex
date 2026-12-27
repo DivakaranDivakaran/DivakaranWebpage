@@ -1,0 +1,140 @@
+% Complex functions: the five lectures at Kannur University.
+% Lectures 1 and 2 are lecture notes; Lectures 3, 4 and 5 are the worksheets used in the sessions,
+% each with (optionally) its answer key.
+% Compile this file. Each lecture is in its own file, Lecture1.tex, ..., Lecture5.tex, included below;
+% each of those starts with "% !TEX root = main.tex", so most editors compile this file when you
+% compile a lecture. The figures are in the folder figures/.
+\documentclass[11pt,a4paper]{report}
+
+% Answer keys of the worksheets (Lectures 3-5): \answerstrue includes them, \answersfalse leaves them out.
+\newif\ifanswers
+\answerstrue
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{array,tabularx,booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{tocloft}
+\usepackage[hidelinks,unicode]{hyperref}
+
+\graphicspath{{figures/}}
+
+% colours used in boxes, figures and diagrams
+\definecolor{boxframe}{HTML}{1F5FD6}
+\definecolor{boxback}{HTML}{F2F6FD}
+\definecolor{keyframe}{HTML}{0F9A68}
+\definecolor{keyback}{HTML}{F1FAF6}
+\definecolor{warm}{HTML}{D4361B}
+\definecolor{cool}{HTML}{1F5FD6}
+
+\newtcolorbox{routine}[1][]{colback=boxback,colframe=boxframe,boxrule=0.8pt,arc=2pt,
+  fonttitle=\bfseries,title={#1},left=6pt,right=6pt,top=4pt,bottom=4pt}
+\newtcolorbox{keybox}[1][]{colback=keyback,colframe=keyframe,boxrule=0.8pt,arc=2pt,
+  fonttitle=\bfseries,title={#1},left=6pt,right=6pt,top=4pt,bottom=4pt}
+
+% each lecture is a chapter, headed "Lecture n"
+\renewcommand{\chaptername}{Lecture}
+\titleformat{\chapter}[display]{\normalfont\bfseries\centering}{\LARGE Lecture \thechapter}{6pt}{\Large}
+\titlespacing*{\chapter}{0pt}{0pt}{16pt}
+\renewcommand{\cftchappresnum}{Lecture }
+\setlength{\cftchapnumwidth}{5.2em}
+
+% definitions, examples, ... are numbered within each lecture: Definition 2.4 is in Lecture 2
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[chapter]
+\newtheorem{example}[definition]{Example}
+\newtheorem{remark}[definition]{Remark}
+\theoremstyle{plain}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{corollary}[definition]{Corollary}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cj}[1]{\overline{#1}}
+\DeclareMathOperator{\dv}{div}
+\DeclareMathOperator{\curl}{curl}
+\DeclareMathOperator{\Log}{Log}
+
+% worksheets (Lectures 3-5)
+\newcommand{\ex}[1]{\subsection*{#1}}
+\newcommand{\together}{\textsf{\small\color{boxframe}[together]}\ }
+\newcommand{\yourturn}{\textsf{\small\color{warm}[your turn]}\ }
+\newcommand{\iftime}{\textsf{\small\color{gray}[if time]}\ }
+\newcommand{\yes}{\checkmark}
+\newcommand{\no}{$\times$}
+% \worksheetpart{heading after "Lecture n: "}{contents entry}{line below the heading, or empty}
+\newcommand{\worksheetpart}[3]{\clearpage
+  \phantomsection\addcontentsline{toc}{section}{#2}%
+  \begin{center}{\LARGE\bfseries Lecture \thechapter: #1}%
+  \if\relax\detokenize{#3}\relax\else\par\medskip{\large #3}\fi\end{center}}
+
+\setlist[enumerate]{label=(\alph*),itemsep=3pt,topsep=4pt}
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\pagestyle{plain}
+
+\begin{document}
+
+\begin{center}
+{\Huge\bfseries Complex Functions}\par\bigskip
+{\Large Lecture notes}\par\bigskip
+{\large Divakaran D}\par\smallskip
+Azim Premji University\quad$\cdot$\quad\href{mailto:divakaran.d@apu.edu.in}{\texttt{divakaran.d@apu.edu.in}}\par\medskip
+Lectures given at Kannur University, December 2026
+\end{center}
+\vspace{1.2cm}
+
+\begin{center}
+\begin{minipage}{0.86\linewidth}
+\small\setlength{\parskip}{6pt}
+\begin{center}\textbf{Declaration on the use of AI}\end{center}
+
+These notes were prepared with extensive help from Claude, an AI model made by Anthropic, over several
+working sessions in December 2026.
+
+The approach and the main ideas are mine. I planned the course and decided what Lectures 1 and 2 should
+cover: two ways of picturing a complex function, two views of the derivative, $\C$ as a vector space over
+$\R$ and over $\C$, and the equivalence of the two generalisations of the derivative. I decided that
+Lectures 3--5 should stay close to differentiability, be done by hand rather than on a computer, and be
+worked individually, and I chose their themes. The sources of some ideas are worth recording. The test of
+complex differentiability in Lecture 3 that looks at the images of the Cartesian grid and of the diagonal
+grid, and at orientation, was Claude's suggestion, made when I asked it to brainstorm the remaining
+lectures. The picture in Lecture 4 of holomorphic functions as flows with no divergence and no curl, through
+the Pólya vector field, is taken from T.~Needham's \emph{Visual Complex Analysis}. The thread on flows that
+leads to Joukowski's wing in Lecture 5 came from me, prompted by A.~Eremenko's article ``Why airplanes fly,
+and ships sail''.
+
+Claude did a great deal of the heavy lifting. It drafted the text of the notes for Lectures 1 and 2 from my
+account of what I had covered (they were written after those lectures were given), and the worksheets and
+answer keys for Lectures 3--5 from my plans, including most of the individual exercises,
+worked examples and proofs. It computed the numerical answers, produced the figures (with Python and TikZ)
+and did the \LaTeX{} typesetting. Sections~\ref{sec:rules} and~\ref{sec:curves} of Lecture 2 were added by Claude when the notes were
+put together, so that Lectures 1 and 2 contain what the worksheets assume.
+
+I read the drafts, questioned choices, asked for changes (for example the discussion in Lecture 1 of why
+the norm appears in the denominator, and the explicit route in Lecture 5 from the Cartesian grid through the
+polar grid to confocal ellipses and hyperbolas), and edited the text myself. I taught Lectures 3--5 at
+Kannur University from these worksheets. Responsibility for the content, including any errors, is mine.
+\end{minipage}
+\end{center}
+
+\clearpage
+\tableofcontents
+
+\include{Lecture1}
+\include{Lecture2}
+\include{Lecture3}
+\include{Lecture4}
+\include{Lecture5}
+
+\end{document}

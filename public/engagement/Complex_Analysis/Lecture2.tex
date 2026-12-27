@@ -1,0 +1,420 @@
+% !TEX root = main.tex
+% Lecture 2: two derivatives for C->C; C over R and over C; angle-preserving linear maps; equivalence;
+% rules of differentiation; what the derivative does to curves
+\chapter{Complex differentiability}\label{ch:two}
+
+%======================================================================
+\section{Functions \texorpdfstring{$f:\C\to\C$}{f: C → C}: two generalisations}\label{sec:two}
+
+In Lecture 1 we met two views of the derivative of a function $\R\to\R$, the limit of a ratio and the best
+linear approximation, and saw that only the second makes sense as it stands for maps $\R^2\to\R^2$. As a set
+$\C$ is $\R^2$, but it also has a multiplication, and $\C$ is a \emph{field}: we can divide by any $h\neq0$.
+So both ideas generalise.
+
+Throughout, we write $z=x+iy$ and $f=u+iv$, with $u,v$ real-valued, and we identify $x+iy\in\C$ with
+$(x,y)\in\R^2$.
+
+\textbf{Generalisation 1: the ratio.}
+
+\begin{definition}
+$f:\C\to\C$, defined near $z_0$, is \emph{complex differentiable} at $z_0$ if the limit
+\[f'(z_0)=\lim_{h\to0}\frac{f(z_0+h)-f(z_0)}{h}\]
+exists, where $h\to0$ through complex values, from every direction.
+\end{definition}
+
+\begin{example}
+For $f(z)=z^2$, the ratio is $\dfrac{(z_0+h)^2-z_0^2}{h}=2z_0+h\to2z_0$. So $f'(z_0)=2z_0$.
+\end{example}
+
+\begin{example}
+For $f(z)=\bar z$, the ratio is $\dfrac{\cj{z_0+h}-\cj{z_0}}{h}=\dfrac{\bar h}{h}$. It equals $1$ when $h$ is real
+and $-1$ when $h$ is purely imaginary, so it has no limit. Hence $\bar z$ is complex differentiable
+\emph{nowhere}, although as a map $\R^2\to\R^2$ it is the reflection $(x,y)\mapsto(x,-y)$, which is linear.
+\end{example}
+
+\textbf{Generalisation 2: the linear approximation.} Ask for
+\[f(z_0+h)=f(z_0)+L(h)+E(h),\qquad \frac{|E(h)|}{|h|}\to0,\]
+with $L:\C\to\C$ linear. But linear over which field? $\C$ is a vector space over $\R$ and also over $\C$:
+\begin{itemize}
+  \item if $L$ is only required to be linear over $\R$, this is differentiability of $f$ as a map
+        $\R^2\to\R^2$ (Section~\ref{sec:R2});
+  \item if $L$ is required to be linear over $\C$, then $L(h)=L(h\cdot1)=h\,L(1)$: $L$ is multiplication by
+        the complex number $L(1)$.
+\end{itemize}
+How do these relate to each other, and to Generalisation 1? This lecture sorts this out. We compare the
+two kinds of linear maps (Section~\ref{sec:linear}), see what the difference means geometrically
+(Section~\ref{sec:angles}), and then prove that the ratio definition is the same as a linear approximation
+that is linear over $\C$ (Section~\ref{sec:equiv}).
+
+
+%======================================================================
+\section{\texorpdfstring{$\C$ as a vector space over $\R$ and over $\C$}{C as a vector space over R and over C}}\label{sec:linear}
+
+\textbf{Over $\R$.} $\C$ is a real vector space of dimension $2$, with basis $\{1,i\}$. A real-linear map
+$L:\C\to\C$ is determined by $L(1)$ and $L(i)$:
+\[L(x+iy)=x\,L(1)+y\,L(i).\]
+Its matrix has columns $L(1)$ and $L(i)$, so real-linear maps $\C\to\C$ are the same as real $2\times2$
+matrices.
+
+\textbf{Over $\C$.} $\C$ is a complex vector space of dimension $1$, with basis $\{1\}$. A complex-linear
+map $L:\C\to\C$ satisfies $L(h)=L(h\cdot1)=h\,L(1)$. So the complex-linear maps are exactly the maps
+$h\mapsto ah$, multiplication by a fixed complex number $a$.
+
+Every complex-linear map is real-linear, since real numbers are complex numbers. The converse is false.
+For example, $h\mapsto\bar h$ is real-linear, but $\cj{ih}=-i\,\bar h\neq i\,\bar h$ for $h\neq0$, so it is not
+complex-linear. Figure~\ref{fig:linear} shows some real-linear maps that are not complex-linear.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{fig_L2_linear.pdf}
+\caption{The unit square under four real-linear maps. Only the first, multiplication by $1+i$, is
+complex-linear: it turns the square by $45^\circ$ and scales it by $\sqrt2$. The others stretch unequally,
+shear, or reflect (the labels of the reflected square run clockwise).}
+\label{fig:linear}
+\end{figure}
+
+\begin{proposition}\label{prop:clinear}
+For a real-linear map $L:\C\to\C$ the following are equivalent:
+\begin{enumerate}[label=(\roman*)]
+  \item $L$ is complex-linear;
+  \item $L(ih)=i\,L(h)$ for every $h\in\C$;
+  \item $L(i)=i\,L(1)$;
+  \item the matrix of $L$ has the form $\begin{pmatrix}p&-q\\ q&p\end{pmatrix}$ for some $p,q\in\R$.
+\end{enumerate}
+In that case $L(h)=(p+iq)\,h$.
+\end{proposition}
+
+\begin{proof}
+(i)$\Rightarrow$(ii) is part of complex linearity, and (ii)$\Rightarrow$(iii) is the case $h=1$.
+
+(iii)$\Rightarrow$(iv): write $L(1)=p+iq$, so the first column is $(p,q)$. Then
+$L(i)=i(p+iq)=-q+ip$, so the second column is $(-q,p)$.
+
+(iv)$\Rightarrow$(i): the matrix sends $(x,y)$ to $(px-qy,\ qx+py)$, and
+$(p+iq)(x+iy)=(px-qy)+i(qx+py)$. So $L$ is multiplication by $p+iq$, which is complex-linear.
+\end{proof}
+
+\begin{remark}
+Multiplication by $i$ has matrix $J=\begin{psmallmatrix}0&-1\\ 1&0\end{psmallmatrix}$, the rotation by
+$90^\circ$. Condition (ii) says that $L$ \emph{commutes with $J$}: $LJ=JL$. A short computation shows that
+the real $2\times2$ matrices commuting with $J$ are exactly those in (iv).
+\end{remark}
+
+\textbf{Geometric meaning.} Write $a=p+iq=re^{i\theta}$ with $r=|a|$. Then
+\[\begin{pmatrix}p&-q\\ q&p\end{pmatrix}=r\begin{pmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{pmatrix},\]
+so multiplication by $a$ is a rotation by $\theta$ followed by a scaling by $r$. Needham calls this an
+\emph{amplitwist}: an amplification by $|a|$ and a twist by $\arg a$.
+
+\begin{remark}[Every real-linear map, split in two]\label{rem:split}
+Every real-linear $L:\C\to\C$ can be written uniquely as
+\[L(h)=\alpha h+\beta\bar h,\qquad \alpha=\tfrac12\big(L(1)-iL(i)\big),\quad \beta=\tfrac12\big(L(1)+iL(i)\big).\]
+(Check: $\alpha+\beta=L(1)$ and $i(\alpha-\beta)=L(i)$.) $L$ is complex-linear exactly when $\beta=0$, by
+Proposition~\ref{prop:clinear}(iii). So $\beta$ measures how far $L$ is from being complex-linear. This
+reappears in Lecture 4.
+\end{remark}
+
+%======================================================================
+\section{Linear maps that preserve angles}\label{sec:angles}
+
+For non-zero $v,w\in\C$, the (oriented) angle from $v$ to $w$ is $\arg(w/v)$, taken modulo $2\pi$.
+
+\begin{definition}
+An invertible real-linear map $L:\C\to\C$ \emph{preserves angles} if, for all non-zero $v,w$, the angle
+from $L(v)$ to $L(w)$ equals the angle from $v$ to $w$.
+\end{definition}
+
+\begin{theorem}\label{thm:angles}
+An invertible real-linear map $L:\C\to\C$ preserves angles if and only if it is complex-linear, that is,
+$L(h)=ah$ for some $a\neq0$; equivalently, its matrix is $\begin{psmallmatrix}p&-q\\ q&p\end{psmallmatrix}\neq0$.
+\end{theorem}
+
+\begin{proof}
+($\Leftarrow$) If $L(h)=ah$, then $\dfrac{L(w)}{L(v)}=\dfrac{aw}{av}=\dfrac wv$, so the angles are equal.
+
+($\Rightarrow$) Let $c_1=L(1)$ and $c_2=L(i)$, both non-zero. The angle from $1$ to $i$ is $\pi/2$, so the
+angle from $c_1$ to $c_2$ is $\pi/2$: $c_2=t\,i\,c_1$ for some real $t>0$. The angle from $1$ to $1+i$ is
+$\pi/4$, so the angle from $c_1$ to $L(1+i)=c_1+c_2=c_1(1+ti)$ is $\pi/4$: $\arg(1+ti)=\pi/4$, which forces
+$t=1$. Hence $L(i)=c_2=i\,L(1)$, and $L$ is complex-linear by Proposition~\ref{prop:clinear}(iii).
+\end{proof}
+
+\begin{remark}
+The proof used only two angles: the right angle between $1$ and $i$, and the $45^\circ$ angle between $1$
+and $1+i$. One right angle alone is not enough. The map $x+iy\mapsto x+2iy$ keeps the right angle between
+$1$ and $i$, but sends $1+i$ to $1+2i$, which makes an angle of about $63^\circ$ with $1$
+(Figure~\ref{fig:linear}). This is the basis of the grid tests in Lecture 3.
+\end{remark}
+
+\begin{remark}
+The maps $h\mapsto a\bar h$ ($a\neq0$) keep the \emph{sizes} of angles but reverse their sign: they are a
+reflection followed by a rotation and a scaling. Their matrices have the form
+$\begin{psmallmatrix}p&q\\ q&-p\end{psmallmatrix}$.
+\end{remark}
+
+\begin{remark}[Orientation]\label{rem:orientation}
+Let $L$ be an invertible real-linear map with columns $c_1=L(1)=a_1+ib_1$ and $c_2=L(i)=a_2+ib_2$. Since
+$\cj{c_1}\,c_2=|c_1|^2\,c_2/c_1$,
+\[\det L=a_1b_2-a_2b_1=\operatorname{Im}\left(\cj{c_1}\,c_2\right)=|c_1|\,|c_2|\sin\phi,\]
+where $\phi$ is the angle from $c_1$ to $c_2$. We say that $L$ \emph{preserves orientation} if $\det L>0$,
+that is, if the turn from $L(1)$ to $L(i)$ is anticlockwise ($0<\phi<\pi$), like the turn from $1$ to $i$.
+Multiplication by $a=p+iq\neq0$ has determinant $p^2+q^2=|a|^2>0$, so it preserves orientation. The map
+$h\mapsto a\bar h$ has determinant $-|a|^2<0$, so it reverses orientation.
+\end{remark}
+
+%======================================================================
+\section{The two generalisations are equivalent}\label{sec:equiv}
+
+\begin{definition}
+$f$ is \emph{real differentiable} at $z_0$ if it is differentiable as a map $\R^2\to\R^2$
+(Section~\ref{sec:R2}): there is a real-linear $L$ with
+\[f(z_0+h)=f(z_0)+L(h)+E(h),\qquad \frac{|E(h)|}{|h|}\to0 .\]
+We write $Df(z_0)=L$. Its matrix is the Jacobian $\begin{psmallmatrix}u_x&u_y\\ v_x&v_y\end{psmallmatrix}$.
+\end{definition}
+
+\begin{theorem}\label{thm:main}
+Let $f=u+iv$ be defined near $z_0$. The following are equivalent:
+\begin{enumerate}[label=(\alph*)]
+  \item $f$ is complex differentiable at $z_0$;
+  \item $f$ is real differentiable at $z_0$, and $Df(z_0)$ is complex-linear;
+  \item $f$ is real differentiable at $z_0$, and the \emph{Cauchy--Riemann equations}
+        \[u_x=v_y,\qquad u_y=-v_x\]
+        hold at $z_0$.
+\end{enumerate}
+In that case $Df(z_0)(h)=f'(z_0)\,h$, and $f'(z_0)=u_x+iv_x=v_y-iu_y$.
+\end{theorem}
+
+\begin{proof}
+(a)$\Rightarrow$(b). Let $a=f'(z_0)$, $L(h)=ah$ and $E(h)=f(z_0+h)-f(z_0)-ah$. Then
+\[\frac{E(h)}{h}=\frac{f(z_0+h)-f(z_0)}{h}-a\to0 .\]
+Since $\big|E(h)/h\big|=|E(h)|/|h|$, this says $|E(h)|/|h|\to0$. So $f$ is real differentiable at $z_0$,
+and $Df(z_0)=L$ is complex-linear.
+
+(b)$\Rightarrow$(a). By Section~\ref{sec:linear}, $Df(z_0)(h)=ah$ for some $a\in\C$. Then
+\[\frac{f(z_0+h)-f(z_0)}{h}-a=\frac{E(h)}{h},\qquad\text{and}\qquad \left|\frac{E(h)}{h}\right|=\frac{|E(h)|}{|h|}\to0,\]
+so $f$ is complex differentiable at $z_0$ with $f'(z_0)=a$.
+
+(b)$\Leftrightarrow$(c). By Proposition~\ref{prop:clinear}(iv), the Jacobian
+$\begin{psmallmatrix}u_x&u_y\\ v_x&v_y\end{psmallmatrix}$ is complex-linear exactly when it has the form
+$\begin{psmallmatrix}p&-q\\ q&p\end{psmallmatrix}$, that is, when $u_x=v_y$ and $u_y=-v_x$. Then
+$f'(z_0)=p+iq=u_x+iv_x=v_y-iu_y$.
+\end{proof}
+
+\begin{remark}
+The heart of the proof is the identity $|E(h)/h|=|E(h)|/|h|$, the same step as in
+Proposition~\ref{prop:norm}. In $\R^2$ we can only divide by the length $|h|$, which is why the error is measured
+against $|h|$. In $\C$ we can also divide by $h$ itself, and the two divisions differ only by the factor
+$|h|/h$, of modulus $1$. That is why a linear approximation by multiplication by $a$ is the same thing as a
+limit of ratios.
+\end{remark}
+
+\begin{example}\label{ex:examples}
+\begin{enumerate}[label=(\arabic*)]
+  \item $f(z)=z^2$: $u=x^2-y^2$, $v=2xy$. Then $u_x=2x=v_y$ and $u_y=-2y=-v_x$ everywhere, and
+        $f'(z)=u_x+iv_x=2x+2iy=2z$.
+  \item $f(z)=\bar z$: $u=x$, $v=-y$. Then $u_x=1\neq-1=v_y$: complex differentiable nowhere.
+  \item $f(z)=|z|^2$: $u=x^2+y^2$, $v=0$. This is real differentiable everywhere, but $u_x=2x$, $v_y=0$,
+        $u_y=2y$, $v_x=0$, so the Cauchy--Riemann equations hold only at $0$. So $f$ is complex
+        differentiable at $0$, with $f'(0)=0$, and nowhere else.
+  \item $f(z)=e^z:=e^x\cos y+ie^x\sin y$. Then $u_x=e^x\cos y=v_y$ and $u_y=-e^x\sin y=-v_x$. The partial
+        derivatives are continuous, so $f$ is real differentiable (Remark~\ref{rem:contpartials}), hence complex
+        differentiable everywhere, with $f'(z)=u_x+iv_x=e^z$.
+\end{enumerate}
+\end{example}
+
+\begin{remark}[Real differentiability cannot be dropped]
+Let $f(x+iy)=\sqrt{|xy|}$. On both axes $f=0$, so at $0$ all four partial derivatives of $u=f$ and $v=0$
+are $0$, and the Cauchy--Riemann equations hold at $0$. But $f$ is not complex differentiable at $0$: the
+ratio $f(h)/h$ is $0$ for real $h$, while for $h=t(1+i)$ with $t>0$ it is
+$\dfrac{t}{t(1+i)}=\dfrac1{1+i}\neq0$. (Here $f$ is not real differentiable at $0$.)
+\end{remark}
+
+\begin{definition}
+$f$ is \emph{holomorphic} on an open set $U\subseteq\C$ if it is complex differentiable at every point of $U$.
+\end{definition}
+
+So $z^2$ and $e^z$ are holomorphic on $\C$; $|z|^2$ is complex differentiable at one point but is
+holomorphic on no open set; $\bar z$ is complex differentiable nowhere.
+
+%======================================================================
+\section{Rules of differentiation, and some holomorphic functions}\label{sec:rules}
+
+Complex differentiability is defined by the same ratio as in one real variable, so the familiar rules
+carry over, with the same proofs. First, a function that is complex differentiable at $z_0$ is
+continuous there, because
+\[f(z_0+h)-f(z_0)=h\cdot\frac{f(z_0+h)-f(z_0)}{h}\to0\cdot f'(z_0)=0 .\]
+
+\begin{proposition}\label{prop:rules}
+Let $f$ and $g$ be complex differentiable at $z_0$, and let $c\in\C$. Then $f+g$, $cf$ and $fg$ are complex
+differentiable at $z_0$, and so is $f/g$ if $g(z_0)\neq0$, with
+\[(f+g)'=f'+g',\qquad (cf)'=cf',\qquad (fg)'=f'g+fg',\qquad \left(\frac fg\right)'=\frac{f'g-fg'}{g^2}\]
+at $z_0$. \textbf{Chain rule:} if $f$ is complex differentiable at $z_0$ and $g$ is complex differentiable
+at $f(z_0)$, then $g\circ f$ is complex differentiable at $z_0$ and
+\[(g\circ f)'(z_0)=g'\big(f(z_0)\big)\,f'(z_0).\]
+\end{proposition}
+
+\begin{proof}
+The rules for $f+g$ and $cf$ are clear, since the ratios add and scale. For the product,
+\[\frac{f(z_0+h)g(z_0+h)-f(z_0)g(z_0)}{h}=\frac{f(z_0+h)-f(z_0)}{h}\,g(z_0+h)+f(z_0)\,\frac{g(z_0+h)-g(z_0)}{h},\]
+which tends to $f'(z_0)g(z_0)+f(z_0)g'(z_0)$ because $g$ is continuous at $z_0$. For the quotient it is
+enough, by the product rule, to treat $1/g$:
+\[\frac1h\left(\frac1{g(z_0+h)}-\frac1{g(z_0)}\right)=-\frac{g(z_0+h)-g(z_0)}{h}\cdot\frac1{g(z_0+h)\,g(z_0)}
+\to-\frac{g'(z_0)}{g(z_0)^2}.\]
+For the chain rule, let $w_0=f(z_0)$ and put
+\[\varepsilon(k)=\frac{g(w_0+k)-g(w_0)}{k}-g'(w_0)\quad(k\neq0),\qquad \varepsilon(0)=0 .\]
+Then $\varepsilon(k)\to0=\varepsilon(0)$ as $k\to0$, and $g(w_0+k)-g(w_0)=\big(g'(w_0)+\varepsilon(k)\big)k$ for
+all small $k$, including $k=0$. Take $k=f(z_0+h)-f(z_0)$, which tends to $0$ as $h\to0$. Then
+\[\frac{g\big(f(z_0+h)\big)-g\big(f(z_0)\big)}{h}=\Big(g'(w_0)+\varepsilon\big(f(z_0+h)-f(z_0)\big)\Big)\,
+\frac{f(z_0+h)-f(z_0)}{h}\to g'(w_0)\,f'(z_0). \qedhere\]
+\end{proof}
+
+\begin{example}[Polynomials and rational functions]\label{ex:poly}
+Constant functions have derivative $0$, and $f(z)=z$ has derivative $1$. By the product rule and induction,
+$(z^n)'=nz^{n-1}$ for $n\geq1$. So every polynomial is holomorphic on $\C$, and its derivative is given by
+the usual formula. By the quotient rule, $(1/z)'=-1/z^2$ for $z\neq0$; more generally, a quotient of two
+polynomials is holomorphic wherever the denominator is non-zero. For instance the \emph{Joukowski map}
+$J(z)=z+\dfrac1z$, which we meet in Lecture 5, is holomorphic on $\C\setminus\{0\}$, with
+$J'(z)=1-\dfrac1{z^2}$.
+\end{example}
+
+\begin{example}[The exponential and the polar form]\label{ex:exp}
+In Example~\ref{ex:examples} we defined $e^z=e^x(\cos y+i\sin y)$ for $z=x+iy$ and showed that it is
+holomorphic on $\C$ with $(e^z)'=e^z$. The addition formulas for $\cos$ and $\sin$ give $e^{z+w}=e^z\,e^w$.
+For real $\theta$, the number $e^{i\theta}=\cos\theta+i\sin\theta$ lies on the unit circle, so every $z\neq0$
+can be written as
+\[z=re^{i\theta},\qquad r=|z|,\quad \theta=\arg z .\]
+This is the \emph{polar form} we have been using since Lecture 1. Since
+$re^{i\theta}\cdot se^{i\varphi}=rs\,e^{i(\theta+\varphi)}$, multiplying complex numbers multiplies their
+moduli and adds their arguments. In particular
+\[(re^{i\theta})^n=r^ne^{in\theta},\qquad \frac1{re^{i\theta}}=\frac1r\,e^{-i\theta},\qquad
+|e^{x+iy}|=e^x,\qquad \arg e^{x+iy}=y .\]
+By the chain rule, $(e^{az})'=a\,e^{az}$ for every constant $a\in\C$.
+\end{example}
+
+\begin{example}[Cosine and sine]\label{ex:cos}
+For $z\in\C$ define
+\[\cos z=\frac{e^{iz}+e^{-iz}}2,\qquad \sin z=\frac{e^{iz}-e^{-iz}}{2i}.\]
+For real $z=x$ these are the usual functions, because $e^{\pm ix}=\cos x\pm i\sin x$. They are holomorphic on
+$\C$, and by Example~\ref{ex:exp}, $(\cos z)'=-\sin z$ and $(\sin z)'=\cos z$. Let
+$\cosh y=\frac12(e^y+e^{-y})$ and $\sinh y=\frac12(e^y-e^{-y})$. Since $e^{i(x+iy)}=e^{-y}e^{ix}$ and
+$e^{-i(x+iy)}=e^{y}e^{-ix}$,
+\[\cos(x+iy)=\frac{e^{-y}+e^{y}}2\,\cos x+i\,\frac{e^{-y}-e^{y}}2\,\sin x=\cos x\cosh y-i\sin x\sinh y .\]
+\end{example}
+
+The exponential sends the vertical line $x=a$ to the circle $|w|=e^a$ and the horizontal line $y=b$ to the
+ray $\arg w=b$ (Lecture 1). Going backwards, from the polar grid to the Cartesian grid, gives the logarithm.
+
+\begin{proposition}[The logarithm]\label{prop:log}
+Let $\C^-=\C\setminus(-\infty,0]$ be the plane cut along the negative real axis. Every $z\in\C^-$ can be
+written uniquely as $z=re^{i\theta}$ with $r>0$ and $-\pi<\theta<\pi$. Put
+\[\Log z=\ln r+i\theta .\]
+Then $e^{\Log z}=z$, and $\Log$ is holomorphic on $\C^-$ with $(\Log z)'=\dfrac1z$.
+\end{proposition}
+
+\begin{proof}
+$e^{\ln r+i\theta}=e^{\ln r}e^{i\theta}=re^{i\theta}=z$. In Cartesian coordinates, $u=\frac12\ln(x^2+y^2)$
+and $v=\theta$. On the half-plane $x>0$ we have $\theta=\arctan(y/x)$; on $y>0$ and on $y<0$ we have
+$\theta=\pm\frac\pi2-\arctan(x/y)$. In each case
+\[u_x=\frac{x}{x^2+y^2},\qquad u_y=\frac{y}{x^2+y^2},\qquad v_x=-\frac{y}{x^2+y^2},\qquad v_y=\frac{x}{x^2+y^2}.\]
+These are continuous and satisfy $u_x=v_y$, $u_y=-v_x$, so $\Log$ is holomorphic by
+Remark~\ref{rem:contpartials} and Theorem~\ref{thm:main}, and
+$(\Log z)'=u_x+iv_x=\dfrac{x-iy}{x^2+y^2}=\dfrac{\bar z}{|z|^2}=\dfrac1z$.
+\end{proof}
+
+$\Log$ sends the circle $|z|=r$ to the vertical segment $x=\ln r$, $-\pi<y<\pi$, and the ray $\arg z=\theta$
+to the horizontal line $y=\theta$: it turns the polar grid into the Cartesian grid, and it is the inverse
+of $e^z$ on the strip $-\pi<y<\pi$. Cutting the plane along another ray, or choosing $\theta$ in another
+interval of length $2\pi$, gives other \emph{branches} of the logarithm, written $\log z$. On a common domain
+two branches differ by a constant $2\pi ik$, so all of them have derivative $1/z$. Lecture 5 uses the
+logarithm.
+
+%======================================================================
+\section{What the derivative does to curves}\label{sec:curves}
+
+\begin{definition}
+A \emph{curve} through $z_0$ is a map $\gamma:(-\delta,\delta)\to\C$, $\gamma(t)=x(t)+iy(t)$, with
+$\gamma(0)=z_0$. Its \emph{tangent vector} at $z_0$ is
+\[\gamma'(0)=\lim_{t\to0}\frac{\gamma(t)-\gamma(0)}{t}=x'(0)+iy'(0),\]
+when this limit exists. If $\gamma_1,\gamma_2$ are curves through $z_0$ with non-zero tangent vectors
+$v_1,v_2$, the \emph{angle} from $\gamma_1$ to $\gamma_2$ at $z_0$ is the angle from $v_1$ to $v_2$, that
+is, $\arg(v_2/v_1)$.
+\end{definition}
+
+For example, the line $t\mapsto z_0+tv$ has tangent vector $v$. The circle $t\mapsto re^{i(\theta+t)}$ passes
+through $re^{i\theta}$ with tangent vector $ire^{i\theta}$, which is perpendicular to the ray through that
+point: circles centred at $0$ cross the rays from $0$ at right angles.
+
+\begin{remark}[Level curves]\label{rem:levelcurves}
+Let $\varphi$ be a real-valued function with continuous partial derivatives, and let $c(t)$ be a curve along
+which $\varphi$ is constant. By the chain rule of several-variable calculus,
+$0=\frac{d}{dt}\varphi\big(c(t)\big)=\nabla\varphi\cdot c'(t)$. So the gradient
+$\nabla\varphi=(\varphi_x,\varphi_y)$ is perpendicular to the level curves of $\varphi$. Lecture 5 uses this.
+\end{remark}
+
+\begin{proposition}[Chain rule along a curve]\label{prop:curvechain}
+Let $\gamma$ be a curve through $z_0$ with tangent vector $\gamma'(0)$, and let $f$ be complex
+differentiable at $z_0$. Then $f\circ\gamma$ is a curve through $f(z_0)$ with tangent vector
+\[(f\circ\gamma)'(0)=f'(z_0)\,\gamma'(0).\]
+\end{proposition}
+
+\begin{proof}
+As in the proof of the chain rule, $f(z_0+k)-f(z_0)=\big(f'(z_0)+\varepsilon(k)\big)k$ with
+$\varepsilon(k)\to0=\varepsilon(0)$ as $k\to0$. Take $k=\gamma(t)-z_0$, which tends to $0$ as $t\to0$. Then
+\[\frac{f\big(\gamma(t)\big)-f(z_0)}{t}=\big(f'(z_0)+\varepsilon(\gamma(t)-z_0)\big)\,\frac{\gamma(t)-z_0}{t}
+\to f'(z_0)\,\gamma'(0). \qedhere\]
+\end{proof}
+
+\begin{remark}\label{rem:realchain}
+The same argument, with the linear map $L=Df(z_0)$ in place of multiplication by $f'(z_0)$, shows that if
+$f$ is only real differentiable at $z_0$, then $(f\circ\gamma)'(0)=Df(z_0)\big(\gamma'(0)\big)$. In
+particular, the images of the horizontal and vertical directions, $Df(z_0)(1)$ and $Df(z_0)(i)$, are the
+columns $(u_x,v_x)$ and $(u_y,v_y)$ of the Jacobian. Lecture 3 uses this.
+\end{remark}
+
+\begin{corollary}[Conformality]\label{cor:conformal}
+Let $f$ be complex differentiable at $z_0$ with $f'(z_0)\neq0$. Then $f$ turns every tangent vector at $z_0$
+by $\arg f'(z_0)$ and stretches it by $|f'(z_0)|$. Hence, if two curves cross at $z_0$ at an angle
+$\alpha$, their images cross at $f(z_0)$ at the same angle $\alpha$, turned the same way.
+\end{corollary}
+
+\begin{proof}
+The first statement is Proposition~\ref{prop:curvechain}. For the second, the angle from $f'(z_0)v_1$ to
+$f'(z_0)v_2$ is $\arg\dfrac{f'(z_0)v_2}{f'(z_0)v_1}=\arg\dfrac{v_2}{v_1}$.
+\end{proof}
+
+We then say that $f$ is \emph{conformal} at $z_0$. This is what we saw for the square under $z^2$ in
+Figure~\ref{fig:shapes}: the images of the edges still meet at right angles. Conversely, if $f$ is real
+differentiable at $z_0$ and $Df(z_0)$ is invertible and preserves angles, then $Df(z_0)$ is complex-linear
+by Theorem~\ref{thm:angles}, so $f$ is complex differentiable at $z_0$ by Theorem~\ref{thm:main}.
+
+\begin{remark}[Orientation and area]\label{rem:jacdet}
+If $f$ is complex differentiable at $z_0$, the Cauchy--Riemann equations turn the Jacobian determinant into
+\[u_xv_y-u_yv_x=u_x^2+v_x^2=|f'(z_0)|^2 .\]
+So where $f'(z_0)\neq0$, $Df(z_0)$ preserves orientation (Remark~\ref{rem:orientation}), and small areas
+are multiplied by $|f'(z_0)|^2$.
+\end{remark}
+
+\begin{definition}
+A point $z_0$ with $f'(z_0)=0$ is a \emph{critical point} of $f$.
+\end{definition}
+
+At a critical point $Df(z_0)=0$ sends every tangent vector to $0$, and Corollary~\ref{cor:conformal} says
+nothing. Indeed $z^2$ doubles the angles between rays at its critical point $0$ (Example~\ref{ex:grids}).
+Lecture 3 looks at critical points closely.
+
+\begin{routine}[Summary]
+\begin{itemize}
+  \item For $f:\C\to\C$ both views of the derivative make sense: the ratio, because we can divide by $h$,
+        and the linear approximation, with $L$ linear over $\R$ or over $\C$.
+  \item $\C$ is a real vector space of dimension $2$ and a complex vector space of dimension $1$. A
+        real-linear map is complex-linear exactly when $L(i)=iL(1)$, i.e.\ when its matrix is
+        $\begin{psmallmatrix}p&-q\\ q&p\end{psmallmatrix}$: multiplication by $p+iq$, a rotation and a scaling.
+  \item An invertible real-linear map preserves angles exactly when it is complex-linear.
+  \item $f$ is complex differentiable at $z_0$ $\iff$ $f$ is real differentiable at $z_0$ and $Df(z_0)$ is
+        complex-linear $\iff$ $f$ is real differentiable at $z_0$ and $u_x=v_y$, $u_y=-v_x$.
+  \item So the Cauchy--Riemann equations say: \emph{the derivative of $f$ is a rotation followed by a
+        scaling.}
+  \item The usual rules of differentiation hold, including the chain rule. Polynomials, $e^z$, $\cos z$ and
+        $\sin z$ are holomorphic on $\C$, and $\Log z$ is holomorphic on the cut plane, with $(\Log z)'=1/z$.
+  \item Where $f'(z_0)\neq0$, $f$ is conformal: it turns tangent vectors by $\arg f'(z_0)$ and stretches
+        them by $|f'(z_0)|$, so it preserves angles and orientation. At a critical point this breaks down.
+\end{itemize}
+\end{routine}

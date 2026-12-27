@@ -1,0 +1,294 @@
+% !TEX root = main.tex
+% Lecture 1: visualising complex functions; derivatives as ratios and as linear approximations (R->R, R^2->R^2)
+\chapter{Pictures of complex functions, and two views of the derivative}\label{ch:one}
+
+%======================================================================
+
+We understand a function $f:\R\to\R$ through its graph $\{(x,f(x)) : x\in \R\}\subset\R^2$. For a function
+$f:\C\to\C$ the graph $\{(z,f(z)):z\in \C\}$ lives in $\C\times\C\cong\R^4$, which we cannot draw. So every
+picture of a complex function shows \emph{less} than the graph, and different pictures show different
+parts of the truth. There are two broad philosophies:
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{transformations:} draw two planes, one for $z$ and one for $w=f(z)$, and watch how $f$
+        carries shapes from the first to the second;
+  \item \textbf{decorations:} draw only the $z$-plane, and decorate each point $z$ with something that
+        records $f(z)$, such as an arrow or a colour.
+\end{enumerate}
+A third picture, the modular surface, fits neither (Section~\ref{sec:modular}).
+
+%======================================================================
+\section{Philosophy (a): functions as transformations}
+
+Draw a copy of the domain (the \emph{$z$-plane}) and a copy of the codomain (the \emph{$w$-plane}).
+Choose a set $S$ in the $z$-plane and draw its image $f(S)$ in the $w$-plane. The choice of $S$ is ours.
+Useful choices are polygons, circles, and grids of curves.
+
+\begin{example}[Shapes under $z^2$]
+Figure~\ref{fig:shapes} shows a square $ABCD$ and a disc, and their images under $w=z^2$.
+\begin{itemize}
+  \item The edges of the square become curves, yet the images still meet at right angles at
+        $A',B',C',D'$.
+  \item The square is stretched more at $C$ than at $A$: points further from $0$ are stretched more.
+  \item The image of the circle is a closed curve but not a circle, and the image of the centre is
+        not the centre of the image.
+\end{itemize}
+\end{example}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{fig_L1_shapes.pdf}
+\caption{A square and a disc, and their images under $w=z^2$.}
+\label{fig:shapes}
+\end{figure}
+
+\begin{example}[Grids under $z^2$]\label{ex:grids}
+\textbf{Cartesian grid.} Write $z=x+iy$ and $w=u+iv$, so that $z^2=(x^2-y^2)+2ixy$. The vertical line
+$x=a$ ($a\neq0$) becomes $u=a^2-y^2$, $v=2ay$; eliminating $y$ gives the parabola
+$u=a^2-\dfrac{v^2}{4a^2}$, opening to the left. The horizontal line $y=b$ ($b\neq0$) becomes
+$u=\dfrac{v^2}{4b^2}-b^2$, opening to the right. The lines $x=a$ and $x=-a$ have the same image, because
+$(-z)^2=z^2$.
+
+\textbf{Polar grid.} Write $z=re^{i\theta}$. Then $z^2=r^2e^{2i\theta}$: the circle $|z|=r$ becomes the circle
+$|w|=r^2$, and the ray $\arg z=\theta$ becomes the ray $\arg w=2\theta$. So the angle between two rays
+\emph{through $0$} is doubled.
+\end{example}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{fig_L1_grids.pdf}
+\caption{Cartesian and polar grids and their images under $w=z^2$. Vertical lines are drawn in warm
+colours, horizontal lines and circles in cool colours; rays have the colour of their angle.}
+\end{figure}
+
+Other maps worth drawing this way:
+\begin{itemize}
+  \item $z\mapsto z+b$ (a translation) and $z\mapsto az$ (turn by $\arg a$, scale by $|a|$);
+  \item $z\mapsto e^z$: the vertical line $x=a$ goes to the circle $|w|=e^a$, and the horizontal line $y=b$
+        to the ray $\arg w=b$;
+  \item $z\mapsto 1/z$: lines and circles go to lines and circles.
+\end{itemize}
+
+\textbf{What this view shows well:} how $f$ stretches, turns and folds the plane; the angles at which
+image curves cross; whether orientation is kept; and where $f$ is many-to-one.
+
+%======================================================================
+\section{Philosophy (b): decorating one plane}
+
+Now draw only the $z$-plane, and at each point $z$ put a decoration that records the value $f(z)$.
+
+\textbf{Vector fields.} Draw the arrow $f(z)$, viewed as a vector in $\R^2$, starting at the point $z$.
+Figure~\ref{fig:decor} (left) does this for $f(z)=z^2-1$: the arrows vanish at the zeros $\pm1$.
+In Lecture 4 a better-behaved field, the \emph{Pólya field} $\cj{f(z)}$, will play an important role.
+
+\textbf{Colours.} Colour the point $z$ by the value $f(z)$. The most common choice, the
+\emph{phase portrait}, uses the colour wheel: the hue at $z$ shows $\arg f(z)$
+(Figure~\ref{fig:decor}, middle). Brightness can be used for $|f(z)|$ as well (\emph{domain colouring}).
+At a zero of $f$ every colour meets. Going anticlockwise round a simple zero, the colours run once
+through red, yellow, green, cyan, blue, magenta; round a zero of order $n$ they run through $n$ times.
+
+\textbf{Heat maps and level curves.} Colour by a single real number, such as $|f(z)|$,
+$\operatorname{Re}f(z)$ or $\operatorname{Im}f(z)$, or draw its level curves. For $f(z)=z^2$ the level
+curves of $\operatorname{Re}f=x^2-y^2$ and of $\operatorname{Im}f=2xy$ are hyperbolas.
+
+\begin{figure}[h]
+\centering
+\begin{minipage}{0.32\linewidth}\centering\includegraphics[width=\linewidth]{fig_L1_vector.pdf}\end{minipage}\hfill
+\begin{minipage}{0.32\linewidth}\centering\includegraphics[width=\linewidth]{fig_L1_phase.pdf}\end{minipage}\hfill
+\begin{minipage}{0.16\linewidth}\centering\includegraphics[width=\linewidth]{fig_L1_wheel.pdf}\\[-2pt]
+{\small colour wheel\\ for $\arg f$}\end{minipage}
+\caption{Two decorations of the $z$-plane for $f(z)=z^2-1$: arrows, and colours. The zeros $\pm1$ are
+marked.}
+\label{fig:decor}
+\end{figure}
+
+\textbf{What this view shows well:} where $f$ vanishes or blows up, and the size and direction of $f(z)$
+at every point at once.
+
+\begin{remark}[The two philosophies meet]
+The level curves $\operatorname{Re}f=c$ and $\operatorname{Im}f=c$ in the $z$-plane are exactly the curves
+that $f$ sends to the vertical and horizontal lines of the $w$-plane. So a picture of level curves is a
+Cartesian grid of the $w$-plane, pulled back to the $z$-plane. We return to this in Lecture 5.
+\end{remark}
+
+%======================================================================
+\section{A third picture: the modular surface}\label{sec:modular}
+
+The \emph{modular surface} of $f$ is the graph of $|f|$ over the $z$-plane:
+\[\{(x,\,y,\,|f(x+iy)|): (x,y)\in \R^2\}\subset\R^3.\]
+It is neither a pair of planes nor a decoration of one plane by arrows or colours. It records only
+$|f|$, so all information about $\arg f$ is lost, unless we colour the surface by $\arg f$ as in
+Figure~\ref{fig:modular}. Zeros are points where the surface touches the floor; poles show as towers,
+which we cut off at some height.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.42\linewidth]{fig_L1_modular.pdf}
+\caption{The modular surface of $f(z)=z^2-1$, cut off at height $3$ and coloured by $\arg f$.}
+\label{fig:modular}
+\end{figure}
+
+%======================================================================
+\section{Two views of the derivative of a function \texorpdfstring{$f: \R\to\R$}{f: R → R}}\label{sec:R}
+
+Let $f$ be defined near $x_0\in\R$. There are two familiar ways to say that $f$ is differentiable at $x_0$.
+
+\begin{definition}[Limit of a ratio]
+$f$ is differentiable at $x_0$ if the limit
+\[f'(x_0)=\lim_{h\to0}\frac{f(x_0+h)-f(x_0)}{h}\]
+exists.
+\end{definition}
+
+\begin{definition}[Best linear approximation]
+$f$ is differentiable at $x_0$ if there is a linear map $L:\R\to\R$ such that
+\[f(x_0+h)=f(x_0)+L(h)+E(h),\qquad\text{where}\quad \frac{|E(h)|}{|h|}\to0\ \text{ as } h\to0 .\]
+\end{definition}
+
+The error $E(h)$ is required to be small \emph{compared with $h$}, not just small.
+
+\begin{proposition}
+The two definitions are equivalent, and then $L(h)=f'(x_0)\,h$. The linear map $L$ is unique.
+\end{proposition}
+
+\begin{proof}
+A linear map $\R\to\R$ is multiplication by a number: $L(h)=mh$ with $m=L(1)$.
+
+If the limit $f'(x_0)$ exists, put $m=f'(x_0)$ and $E(h)=f(x_0+h)-f(x_0)-mh$. Then
+$\dfrac{E(h)}{h}=\dfrac{f(x_0+h)-f(x_0)}{h}-m\to0$.
+
+Conversely, if $L(h)=mh$ works, then $\dfrac{f(x_0+h)-f(x_0)}{h}=m+\dfrac{E(h)}{h}\to m$, so the limit
+exists and equals $m$.
+
+If $L(h)=mh$ and $L'(h)=m'h$ both work, with errors $E$ and $E'$, then $(m-m')h=E'(h)-E(h)$. Dividing by
+$h$ and letting $h\to0$ gives $m=m'$.
+\end{proof}
+
+\begin{remark}[Why ``best'']
+Through the point $(x_0,f(x_0))$ draw lines of different slopes $m$. The error of the line of slope $m$
+is $f(x_0+h)-f(x_0)-mh=\big(f'(x_0)-m\big)h+o(h)$. It is small compared with $h$ only when $m=f'(x_0)$:
+the tangent line is the one line whose error shrinks faster than $h$.
+\end{remark}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.6,>=stealth]
+  \draw[->,black!60] (-0.1,0) -- (2.1,0) node[right,font=\small] {$x$};
+  \draw[->,black!60] (0,-0.2) -- (0,3.4);
+  \draw[very thick,domain=0:1.8,samples=50] plot (\x,{\x*\x}) node[right,font=\small] {$y=x^2$};
+  \draw[thick,dashed,domain=0.45:1.9] plot (\x,{2*\x-1}) node[right,font=\small] {tangent, slope $2$};
+  \draw[thin,domain=0.2:1.9] plot (\x,{1.25*\x-0.25}) node[right,font=\small] {another line};
+  \fill (1,1) circle (1.2pt) node[above left,font=\small] {$(1,1)$};
+\end{tikzpicture}
+\end{center}
+
+\begin{remark}
+In one variable the derivative is at the same time a \emph{number} $f'(x_0)$ and a \emph{linear map}
+$h\mapsto f'(x_0)h$. That coincidence is what makes the ratio meaningful. In higher dimensions the two
+ideas come apart.
+\end{remark}
+
+%======================================================================
+\section{Derivative of a function \texorpdfstring{$f:\R^2\to\R^2$}{f: R² → R²}}\label{sec:R2}
+
+Let $F(x,y)=\big(u(x,y),\,v(x,y)\big)$ be defined near $p=(x_0,y_0)$, and let $h=(h_1,h_2)\in\R^2$.
+
+\textbf{The ratio does not generalise naively.} The expression $\dfrac{F(p+h)-F(p)}{h}$ has no meaning:
+we cannot divide by a vector. Dividing the difference by $|h|$ instead does not help by itself.
+Already for the identity map $F(p)=p$ we get $\dfrac{F(p+h)-F(p)}{|h|}=\dfrac{h}{|h|}$, the unit vector in
+the direction of $h$, which has no limit as $h\to0$.
+
+One can divide by a real number by approaching $p$ along a fixed direction $v$: the
+\emph{directional derivative} is $D_vF(p)=\lim_{t\to0}\frac{F(p+tv)-F(p)}{t}$, and the partial
+derivatives are the directional derivatives along $(1,0)$ and $(0,1)$. But directional derivatives do not
+capture differentiability:
+
+\begin{example}\label{ex:directional}
+Let $F(x,y)=\left(\dfrac{x^2y}{x^4+y^2},\,0\right)$ for $(x,y)\neq(0,0)$, and $F(0,0)=(0,0)$. For
+$v=(a,b)$,
+\[\frac{F(ta,tb)}{t}=\left(\frac{a^2b}{t^2a^4+b^2},\,0\right)\to\begin{cases}(a^2/b,\,0)&b\neq0,\\ (0,0)&b=0,\end{cases}\]
+so every directional derivative at $0$ exists. Yet $F$ is not even continuous at $0$:
+$F(t,t^2)=(\tfrac12,0)$ for every $t\neq0$.
+\end{example}
+
+\textbf{Putting the norm in the denominator.} The standard way round the problem is to divide by the
+length $|h|$, but only \emph{after subtracting the linear part}. To see why this is natural, go back to one
+variable.
+
+\begin{proposition}\label{prop:norm}
+Let $f:\R\to\R$ be defined near $x_0$, and let $m\in\R$. The following are equivalent:
+\begin{enumerate}[label=(\roman*)]
+  \item $\displaystyle\lim_{h\to0}\frac{f(x_0+h)-f(x_0)}{h}=m$;
+  \item $\displaystyle\lim_{h\to0}\frac{f(x_0+h)-f(x_0)-mh}{h}=0$;
+  \item $\displaystyle\lim_{h\to0}\frac{|f(x_0+h)-f(x_0)-mh|}{|h|}=0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The quotient in (ii) is the quotient in (i) minus $m$, so (i) and (ii) are equivalent. A quantity $g(h)$
+tends to $0$ if and only if $|g(h)|$ does, and the absolute value of the quotient in (ii) is the quotient in
+(iii), because $|a/h|=|a|/|h|$. So (ii) and (iii) are equivalent.
+\end{proof}
+
+Condition (i) is the ratio definition. Condition (iii) is the linear-approximation definition of
+Section~\ref{sec:R}, with $L(h)=mh$ and error $E(h)=f(x_0+h)-f(x_0)-mh$. So the two definitions are not merely
+equivalent: once the ratio is rewritten with the norm in the denominator, it \emph{is} the linear
+approximation.
+
+The only step that used division by $h$ itself is the passage from (ii) to (iii), where $h$ was replaced
+by $|h|$. In one variable this costs nothing, because $h$ and $|h|$ differ only by a sign. In $\R^2$ it makes
+all the difference: (i) and (ii) need division by the vector $h$, while (iii) only divides a vector by the
+real number $|h|$. So (iii) is the form of the ratio definition that survives in $\R^2$, and it says:
+subtract the best linear guess, then measure what is left against $|h|$.
+
+\begin{remark}[Why subtract first?]
+Suppose $F(p+h)=F(p)+L(h)+E(h)$ with $L$ linear and $|E(h)|/|h|\to0$. Then
+\[\frac{F(p+h)-F(p)}{|h|}=L\left(\frac{h}{|h|}\right)+\frac{E(h)}{|h|}.\]
+The last term tends to $0$, but $L(h/|h|)$ is $L$ applied to the unit vector in the direction of $h$, and it
+changes as that direction changes. So the quotient without subtraction has no limit in general: its
+dependence on the direction of approach \emph{is} the derivative. For the identity map, $L$ is the identity
+and the quotient is $h/|h|$. In one variable there are only two directions, and dividing by $h$ rather than
+$|h|$ cancels the sign exactly: $L(h)/h=m$ for both.
+\end{remark}
+
+\begin{definition}
+$F$ is \emph{differentiable} at $p$ if there is a linear map $L:\R^2\to\R^2$ such that
+\[\lim_{h\to0}\frac{|F(p+h)-F(p)-L(h)|}{|h|}=0,\]
+that is, $F(p+h)=F(p)+L(h)+E(h)$ with $|E(h)|/|h|\to0$. Then $L$ is unique (the same argument as in
+Section~\ref{sec:R}), and is called the \emph{derivative} $DF(p)$.
+\end{definition}
+
+\begin{proposition}\label{prop:jacobian}
+If $F$ is differentiable at $p$, its partial derivatives exist at $p$ and the matrix of $DF(p)$ is the
+Jacobian matrix
+\[\begin{pmatrix}u_x&u_y\\ v_x&v_y\end{pmatrix}\quad\text{(evaluated at $p$).}\]
+\end{proposition}
+
+\begin{proof}
+Take $h=(t,0)$. Then $\dfrac{F(p+(t,0))-F(p)}{t}=L(1,0)+\dfrac{E(t,0)}{t}\to L(1,0)$. The left side tends to
+$(u_x,v_x)$, so the first column of the matrix is $(u_x,v_x)$. Taking $h=(0,t)$ gives the second column.
+\end{proof}
+
+\begin{remark}\label{rem:contpartials}
+The converse is false: the example above has partial derivatives at $0$ but is not differentiable there.
+If the partial derivatives exist near $p$ and are continuous at $p$, then $F$ is differentiable at $p$
+(a standard theorem of several-variable calculus).
+\end{remark}
+
+\begin{example}
+$F(x,y)=(x^2-y^2,\,2xy)$ has Jacobian $\begin{psmallmatrix}2x&-2y\\ 2y&2x\end{psmallmatrix}$; at $(1,1)$
+it is $\begin{psmallmatrix}2&-2\\ 2&2\end{psmallmatrix}$. The reflection $F(x,y)=(x,-y)$ is linear, so it is
+its own derivative: $DF(p)=\begin{psmallmatrix}1&0\\0&-1\end{psmallmatrix}$ at every $p$.
+\end{example}
+
+\begin{routine}[Summary]
+\begin{itemize}
+  \item The graph of $f:\C\to\C$ lives in $\R^4$. We picture $f$ either as a \emph{transformation} between
+        two planes or by \emph{decorating} one plane (arrows, colours, level curves). The modular surface
+        is a third kind of picture.
+  \item For $f:\R\to\R$, ``the ratio has a limit'' and ``$f$ has a best linear approximation'' are
+        equivalent.
+  \item Rewriting the ratio with the norm in the denominator, after subtracting the linear part, turns it
+        into the linear approximation.
+  \item For $F:\R^2\to\R^2$ the ratio makes no sense, but the linear approximation does: the derivative is
+        a linear map, with the Jacobian as its matrix.
+  \item In Lecture 2 we use both ideas for $f:\C\to\C$, where we can divide by complex numbers.
+\end{itemize}
+\end{routine}

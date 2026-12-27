@@ -1,0 +1,353 @@
+% !TEX root = main.tex
+% Lecture 5: conformal maps carry flows -- from the complex potential to Joukowski's wing
+% The worksheet used in the session (90 min) and its answer key.
+% [together] = worked on the board, [your turn] = students alone, [if time] = for students who finish early.
+% Uses the figure fig_L5_wings.pdf.
+\chapter{Conformal maps carry flows}\label{ch:five}
+\phantomsection\addcontentsline{toc}{section}{Session worksheet}
+
+% three panels: Cartesian grid -> polar grid -> confocal ellipses and hyperbolas
+% #1 = what to draw in the middle (w-) panel; \finalcurves = what to draw in the last panel
+\newcommand{\threepanels}[1]{%
+\begin{tikzpicture}[>=stealth]
+  % z-plane: 0 <= x <= pi, -1 <= y <= 1
+  \begin{scope}[x=1.1cm,y=1.1cm]
+    \draw[black!50] (-0.2,0) -- (3.4,0) (0,-1.3) -- (0,1.3);
+    \foreach \c in {0,0.785,1.571,2.356,3.1416} \draw[warm,thick] (\c,-1) -- (\c,1);
+    \foreach \c in {-1,-0.5,0,0.5,1} \draw[cool,thick,dashed] (0,\c) -- (3.1416,\c);
+    \node[font=\scriptsize,below] at (3.1416,-1) {$\pi$};
+    \node[font=\scriptsize,left] at (0,1) {$1$};
+    \node[font=\scriptsize,left] at (0,-1) {$-1$};
+    \node[font=\small] at (1.57,-1.8) {$z$-plane};
+  \end{scope}
+  \draw[->,thick] (3.95,0) -- node[above,font=\small] {$e^{iz}$} (5.3,0);
+  % w-plane
+  \begin{scope}[shift={(7.75,0)},x=0.75cm,y=0.75cm]
+    \draw[black!50] (-3,0) -- (3,0) (0,-0.6) -- (0,3);
+    \draw[black!25] (1,0) arc (0:180:1);
+    \node[font=\scriptsize,below] at (1,0) {$1$};
+    #1
+    \node[font=\small] at (0,-1.6) {$w$-plane};
+  \end{scope}
+  \draw[->,thick] (10.15,0) -- node[above,font=\small] {$J$} (11.4,0);
+  % final plane
+  \begin{scope}[shift={(13.75,0)},x=0.62cm,y=0.62cm]
+    \draw[black!50] (-3.4,0) -- (3.4,0) (0,-2.6) -- (0,2.6);
+    \foreach \a in {-2,2} \fill (\a,0) circle (1.6pt);
+    \node[font=\scriptsize,below] at (2,0) {$2$};
+    \node[font=\scriptsize,below] at (-2,0) {$-2$};
+    \csname finalcurves\endcsname
+    \node[font=\small] at (0,-3.05) {$J(e^{iz})=2\cos z$};
+  \end{scope}
+\end{tikzpicture}}
+
+
+%======================================================================
+
+In Lecture 4 we saw that the Pólya field of a holomorphic function is a flow with no sources and no
+swirl. Today we see how a holomorphic function organises such a flow, and how a conformal map carries
+one flow to another. 
+
+%----------------------------------------------------------------------
+\ex{Exercise 1. Streamlines and equipotentials}
+
+\begin{routine}[The complex potential]
+Let $F=\varphi+i\psi$ be holomorphic, and let $V=\cj{F'}$ be the Pólya field of $F'$: a flow with no
+sources and no swirl. Then
+\begin{itemize}
+  \item $V=\nabla\varphi=(\varphi_x,\varphi_y)$;
+  \item $V$ runs along the curves $\psi=\text{const}$, the \textbf{streamlines}, and crosses the curves
+        $\varphi=\text{const}$, the \textbf{equipotentials}, at right angles;
+  \item streamlines and equipotentials are the curves that $F$ sends to horizontal and to vertical lines.
+\end{itemize}
+$F$ is called the \textbf{complex potential} of the flow.
+\end{routine}
+
+\begin{enumerate}
+  \item \together Use $F'=\varphi_x+i\psi_x$ and the Cauchy--Riemann equations to show that
+        $V=(\varphi_x,\varphi_y)$.
+  \item \yourturn Show that $\nabla\varphi\cdot\nabla\psi=0$. Why does this mean that $V$ runs along
+        the streamlines?
+  \item \yourturn Use Lecture 3 to explain, without computing, why streamlines and equipotentials
+        cross at right angles wherever $F'\neq0$.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\ex{Exercise 2. A gallery of flows}
+
+For each $F$: find $\varphi$ and $\psi$, sketch a few streamlines, mark the direction of the flow, and
+find where $V=0$ (a \textbf{stagnation point}).
+\begin{enumerate}
+  \item \together $F=z$.
+  \item \yourturn $F=z^2$. Sketch the streamlines $xy=c$ for $c=0,\pm\tfrac12,\pm1,\pm2$. Describe the
+        flow in the first quadrant. Where is the stagnation point? Which two streamlines cross there,
+        at what angle, and where does $F$ send them? Compare with Lecture 3.
+  \item \yourturn $F=\log z$ ($z\neq0$). Which flow from Lecture 4 is this? What are the streamlines
+        and the equipotentials?
+  \item \iftime $F=i\log z$. Which flow from Lecture 4 is this?
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\ex{Exercise 3. Flow past a cylinder: $F(z)=z+\dfrac1z$}
+
+\begin{enumerate}
+  \item \together Write $z=re^{i\theta}$. Show that
+        \[F=\Big(r+\frac1r\Big)\cos\theta+i\Big(r-\frac1r\Big)\sin\theta,\qquad\text{so}\qquad
+        \psi=\Big(r-\frac1r\Big)\sin\theta .\]
+        Which curves make up the streamline $\psi=0$?
+  \item \yourturn The flow is $V=\cj{F'}=\cj{1-1/z^2}$. What is $V$ far from $0$? Where are the
+        stagnation points? Show that on the unit circle $V$ has length $2|\sin\theta|$. Where on the
+        circle is the fluid fastest?
+  \item \yourturn At $z=1$ two streamlines cross at a right angle: the unit circle and the real axis.
+        $F$ sends the circle onto the segment $[-2,2]$ and the real axis $x\ge1$ onto $[2,\infty)$.
+        What has happened to the right angle at $F(1)=2$? Why? Compare with Lecture 3.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\ex{Exercise 4. Two maps in a row: $2\cos z$}
+
+In Exercise 3 we wrote $w+\frac1w$ in polar form. Now use it as a map,
+the \textbf{Joukowski map} $J(w)=w+\dfrac1w$, and put a second map in front of it:
+\[
+\text{Cartesian grid}\ \xrightarrow{\ \ w=e^{iz}\ \ }\ \text{polar grid}\ \xrightarrow{\ \ J(w)=w+\frac1w\ \ }\ \ ?
+\]
+Since $e^{iz}+e^{-iz}=2\cos z$, the composite map is $J(e^{iz})=2\cos z$.
+
+\begin{enumerate}
+  \item \together Write $w=\rho e^{i\theta}$. By Exercise 3(a),
+        $J(w)=\big(\rho+\frac1\rho\big)\cos\theta+i\big(\rho-\frac1\rho\big)\sin\theta$. Show that $J$
+        maps the circle $|w|=\rho$ ($\rho\neq1$) onto the ellipse
+        \[\frac{u^2}{(\rho+\frac1\rho)^2}+\frac{v^2}{(\rho-\frac1\rho)^2}=1 .\]
+        What happens to the unit circle? Which other circle has the same image?
+  \item \yourturn Show that $J$ maps the ray $\arg w=\theta$ ($\theta$ not a multiple of $90^\circ$) into
+        the hyperbola
+        \[\frac{u^2}{4\cos^2\theta}-\frac{v^2}{4\sin^2\theta}=1 .\]
+        (Compute $u^2/\cos^2\theta-v^2/\sin^2\theta$.) Which branch? What happens to the rays at
+        $0^\circ$ and $90^\circ$?
+  \item \yourturn An ellipse $\frac{u^2}{a^2}+\frac{v^2}{b^2}=1$ ($a>b$) has foci $\pm\sqrt{a^2-b^2}$, and a
+        hyperbola $\frac{u^2}{a^2}-\frac{v^2}{b^2}=1$ has foci $\pm\sqrt{a^2+b^2}$. Show that all the
+        ellipses and hyperbolas in (a) and (b) have the \emph{same} foci $\pm2$: they are
+        \textbf{confocal}.
+  \item \yourturn Now the first map. Show that $e^{i(x+iy)}=e^{-y}e^{ix}$. Which lines of the Cartesian
+        grid go to circles centred at $0$, and which go to rays?
+  \item \yourturn Put the two maps together: $2\cos z$ sends the horizontal lines to \underline{\hspace{2.2cm}}
+        and the vertical lines to \underline{\hspace{2.2cm}}. Check this directly from
+        $2\cos(x+iy)=2\cos x\cosh y-2i\sin x\sinh y$: the line $y=c$ goes to an ellipse with
+        semi-axes $2\cosh c$ and $2|\sinh c|$.
+        Draw it below: images of solid lines solid, of dashed lines dashed.
+\end{enumerate}
+
+\begin{center}
+\def\finalcurves{}
+\threepanels{}
+\end{center}
+
+\begin{enumerate}[resume]
+  \item \yourturn Where are the critical points of $2\cos z$? (Write $E(z)=e^{iz}$. By the chain rule,
+        $(J\circ E)'(z)=J'(E(z))\,E'(z)$, and $E'(z)=ie^{iz}$ is never $0$.) The lines $x=0$ and $y=0$
+        cross at $z=0$: where do they go, and what happens to the right angle between them?
+        Compare with Exercise 3(c).
+  \item \iftime $e^{iz}$ maps the strip $0<x<\pi$ onto the upper half-plane. What does $2\cos z$ map
+        this strip onto? Is it one-to-one there?
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\ex{Exercise 5. The wing}
+
+\begin{routine}[Conformal maps carry flows]
+Let $J$ be holomorphic and one-to-one on a region. If $F$ is the complex potential of a flow outside a
+circle $C$, then the images under $J$ of its streamlines are the streamlines of a flow outside the
+curve $J(C)$. (Its complex potential is $F\circ J^{-1}$.) Right angles between streamlines and
+equipotentials are kept, because $J$ preserves angles.
+\end{routine}
+
+We use the Joukowski map $J(z)=z+\dfrac1z$ again. In Exercise 4 it sent circles centred at $0$ to
+ellipses, and the unit circle, which passes through the critical point $1$, was flattened to a segment.
+Now move the circle a little off centre, keeping it through $1$. Take the circle $C$ with centre $-0.1$:
+\[z=-0.1+1.1\,e^{is},\qquad 0^\circ\le s<360^\circ.\]
+\begin{enumerate}
+  \item \together Check that $-1$ lies inside $C$ and that $1$ lies on it.
+  \item \yourturn Compute $w=J(z)=z+\dfrac1z$ for the points in the table (use $\dfrac1z=\dfrac{\bar z}{|z|^2}$).
+        The points for $s$ and $360^\circ-s$ are complex conjugates, so they give conjugate values of $w$.
+        Plot all the points below and join them smoothly.\\[4pt]
+  {\renewcommand{\arraystretch}{1.7}
+  \begin{tabularx}{\linewidth}{|c|c|X|}
+  \hline
+  $s$ & $z$ & $w=z+1/z$\\ \hline
+  $0^\circ$ & $1$ & \\ \hline
+  $30^\circ$ & $0.853+0.550i$ & \\ \hline
+  $60^\circ$ & $0.450+0.953i$ & \\ \hline
+  $90^\circ$ & $-0.1+1.1i$ & \\ \hline
+  $120^\circ$ & $-0.650+0.953i$ & \\ \hline
+  $150^\circ$ & $-1.053+0.550i$ & \\ \hline
+  $180^\circ$ & $-1.2$ & \\ \hline
+  \end{tabularx}}
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[x=3.3cm,y=3.3cm]
+  \draw[step=0.1,black!20,very thin] (-2.2,-0.5) grid (2.2,0.5);
+  \draw[step=0.5,black!50,thin] (-2.0,-0.5) grid (2.0,0.5);
+  \draw[->] (-2.3,0) -- (2.35,0) node[right,font=\small] {$u$};
+  \draw[->] (0,-0.55) -- (0,0.6) node[above,font=\small] {$v$};
+  \foreach \a in {-2,-1.5,-1,-0.5,0.5,1,1.5,2} \node[font=\scriptsize,below] at (\a,-0.5) {$\a$};
+  \foreach \a in {-0.5,0.5} \node[font=\scriptsize,left] at (-2.2,\a) {$\a$};
+\end{tikzpicture}
+\end{center}
+
+\begin{enumerate}[resume]
+  \item \yourturn Your curve should be smooth everywhere except at $w=2$, where it comes to a sharp
+        point: the trailing edge of the wing. Why? (Where is $J'(z)=0$? What is the angle of $C$ at that
+        point? Compare with Lecture 3.) Why is the curve smooth everywhere else?
+  \item \iftime A curved (cambered) wing: take the circle through $1$ with centre $-0.1+0.1i$. Its points
+        for $s=0^\circ,90^\circ,180^\circ,270^\circ$ are $z=1,\ 1.2i,\ -1.2+0.2i,\ -0.2-i$. Compute their
+        images and compare with the symmetric wing.
+  \item \yourturn By the box above, the flow round the wing is the flow round the circle $C$, carried
+        over by $J$. Describe, in words, what the streamline that hits the front of the wing does.
+\end{enumerate}
+
+\begin{routine}[The series in one box]
+\begin{itemize}
+  \item \textbf{Lecture 2.} Cauchy--Riemann $\iff$ the derivative has the form
+        $\begin{psmallmatrix}a&-b\\ b&a\end{psmallmatrix}$: a rotation and a scaling.
+  \item \textbf{Lecture 3.} Cauchy--Riemann $\iff$ angles are preserved, with orientation; at a critical
+        point angles are multiplied.
+  \item \textbf{Lecture 4.} Cauchy--Riemann $\iff$ the Pólya field has no sources and no swirl.
+  \item \textbf{Lecture 5.} A holomorphic $F$ organises a flow. Maps can be composed: $2\cos z=J(e^{iz})$
+        turns the Cartesian grid into the polar grid and then into confocal ellipses and hyperbolas.
+        Conformal maps carry flows, and the sharp edge of Joukowski's wing is a critical point.
+\end{itemize}
+\end{routine}
+
+\subsection*{The end of the story}
+Joukowski and Kutta used exactly these ideas, around 1906--1910, to understand how wings work. The
+pictures show the flow round two Joukowski wings, computed from Exercises 3 and 5. For the curved wing
+the flow only leaves the sharp edge smoothly if one adds a swirl round the wing: a vortex like $i/z$ in
+Lecture 4. The strength of that swirl (the \emph{circulation}) is what produces the lift, by the
+\emph{Kutta--Joukowski theorem}.
+
+\begin{center}
+\includegraphics[width=\linewidth]{fig_L5_wings.pdf}
+\end{center}
+
+\begin{routine}[Where to go next]
+\begin{itemize}
+  \item T.~Needham, \emph{Visual Complex Analysis} (Oxford University Press): the chapters on vector
+        fields and flows. Complex integration becomes circulation and flux of the Pólya field.
+  \item B.~Braden, ``Pólya's geometric picture of complex contour integrals'',
+        \emph{Mathematics Magazine} 60 (1987), 321--327.
+  \item A.~Eremenko, ``Why airplanes fly, and ships sail'', notes, Purdue University (2022):
+        \texttt{www.math.purdue.edu/\textasciitilde eremenko/dvi/airplanes.pdf}
+  \item G.~Pólya and G.~Latta, \emph{Complex Variables} (Wiley, 1974).
+\end{itemize}
+Things to look up: $\oint f\,dz$ as circulation $+\,i\cdot$flux; residues; harmonic functions;
+conformal mapping and the Riemann mapping theorem.
+\end{routine}
+
+%======================================================================
+\ifanswers
+\worksheetpart{answer key and notes}{Answer key and notes}{For the instructor}
+
+\begin{keybox}[Suggested timing]
+\textbf{Session (90 min):} Ex.~1 (10) \;·\; Ex.~2 (15) \;·\; Ex.~3 (15) \;·\; Ex.~4 (25) \;·\; Ex.~5 (20) \;·\; wrap-up (5).
+\end{keybox}
+
+\ex{Exercise 1}
+(a) By Cauchy--Riemann $\psi_x=-\varphi_y$, so $F'=\varphi_x-i\varphi_y$ and $\cj{F'}=\varphi_x+i\varphi_y$.\\
+(b) $\nabla\varphi\cdot\nabla\psi=\varphi_x\psi_x+\varphi_y\psi_y=-\varphi_x\varphi_y+\varphi_y\varphi_x=0$.
+$\nabla\psi$ is perpendicular to the streamlines, and $V=\nabla\varphi$ is perpendicular to $\nabla\psi$, so
+$V$ is tangent to the streamlines.\\
+(c) $F$ sends them to horizontal and vertical lines, which are perpendicular, and $F$ preserves angles
+where $F'\neq0$.
+
+\ex{Exercise 2}
+(a) $\varphi=x$, $\psi=y$: uniform flow to the right, $V=(1,0)$; no stagnation point.\\
+(b) $\varphi=x^2-y^2$, $\psi=2xy$, $V=\cj{2z}=(2x,-2y)$. In the first quadrant the fluid comes down
+from above and turns to flow out to the right along the hyperbolas $xy=c$: flow into a corner, with the
+axes as walls. $V=0$ at $0$, the critical point of $z^2$. There the two axes ($\psi=0$) cross at $90^\circ$;
+$F$ sends both into the real axis, so the angle becomes $180^\circ$: the angle doubling of Lecture 3.\\
+(c) $\varphi=\ln|z|$, $\psi=\arg z$; $V=\cj{1/z}=z/|z|^2$, the point source of Lecture 4. Streamlines are
+rays, equipotentials are circles.\\
+(d) $V=\cj{i/z}$, the point vortex of Lecture 4: streamlines are circles ($\psi=\ln|z|$), equipotentials
+are rays.
+
+\ex{Exercise 3}
+(a) $1/z=\frac1re^{-i\theta}$. $\psi=0$ is the unit circle ($r=1$) together with the real axis
+($\sin\theta=0$).\\
+(b) $V\to(1,0)$ far away: uniform flow. $V=0$ where $z^2=1$: $z=\pm1$. On $|z|=1$,
+$|1-e^{-2i\theta}|=|e^{i\theta}-e^{-i\theta}|=2|\sin\theta|$; fastest at $\pm i$, with speed $2$, twice
+the speed far away.\\
+(c) $F'(1)=0$: $z=1$ is a critical point of $F$, so angles there are doubled. The right angle between the
+circle and the real axis becomes a straight angle: both curves leave $2$ along the real axis, in opposite
+directions. This is where the flow splits round the cylinder.
+
+\ex{Exercise 4: $2\cos z=J(e^{iz})$}
+(a) On $|w|=\rho$: $u=(\rho+\frac1\rho)\cos\theta$, $v=(\rho-\frac1\rho)\sin\theta$, so
+$\frac{u^2}{(\rho+1/\rho)^2}+\frac{v^2}{(\rho-1/\rho)^2}=\cos^2\theta+\sin^2\theta=1$. The unit circle
+($\rho=1$) is flattened onto the segment $[-2,2]$, covered twice. The circles $|w|=\rho$ and $|w|=1/\rho$
+have the same image, because $J(1/w)=J(w)$.\\
+(b) $\frac{u^2}{\cos^2\theta}-\frac{v^2}{\sin^2\theta}=(\rho+\frac1\rho)^2-(\rho-\frac1\rho)^2=4$. The sign of
+$u$ is the sign of $\cos\theta$, so the ray goes into the right-hand branch when $\cos\theta>0$. The ray at
+$0^\circ$ is folded onto $[2,\infty)$; the ray at $90^\circ$ goes onto the whole imaginary axis.\\
+(c) Ellipse: $a^2-b^2=(\rho+\frac1\rho)^2-(\rho-\frac1\rho)^2=4$. Hyperbola: $a^2+b^2=4\cos^2\theta+4\sin^2\theta=4$.
+Foci $\pm2$ in every case.\\
+(d) $e^{i(x+iy)}=e^{-y}e^{ix}$: the horizontal line $y=c$ goes to the circle of radius $e^{-c}$, the vertical
+line $x=c$ to the ray at angle $c$.\\
+(e) Horizontal lines go to confocal ellipses, vertical lines to confocal hyperbolas. With $\rho=e^{-y}$,
+$\theta=x$: $\rho+\frac1\rho=2\cosh y$ and $\rho-\frac1\rho=-2\sinh y$, which gives
+$2\cos x\cosh y-2i\sin x\sinh y$, and for $y=c$ an ellipse with semi-axes $2\cosh c$, $2|\sinh c|$.\\
+(f) $(2\cos z)'=-2\sin z=0$ at $z=k\pi$, exactly where $e^{iz}=\pm1$, the critical points $\pm1$ of $J$.
+At $z=0$: the line $x=0$ goes to the ray at $0^\circ$ and then onto $[2,\infty)$; the line $y=0$ goes to
+the unit circle and then onto $[-2,2]$. The right angle becomes a straight angle at $2$, the same picture
+as in Exercise 3(c).\\
+(g) $J$ maps the upper half-plane one-to-one onto $\C\setminus\big((-\infty,-2]\cup[2,\infty)\big)$
+($\operatorname{Im}J=(\rho-\frac1\rho)\sin\theta$ is positive for $\rho>1$, negative for $\rho<1$, and $0$ on the
+unit circle, which goes onto $(-2,2)$). So $2\cos z$ maps the strip $0<x<\pi$ one-to-one onto the plane
+with the two rays $(-\infty,-2]$ and $[2,\infty)$ removed.
+
+\begin{center}
+\def\finalcurves{%
+  \foreach \c in {-1,-0.5,0,0.5,1}
+    \draw[cool,thick,dashed,domain=0:180,samples=60,variable=\t] plot ({2*cosh(\c)*cos(\t)},{-2*sinh(\c)*sin(\t)});
+  \foreach \c in {0,45,90,135,180}
+    \draw[warm,thick,domain=-1:1,samples=40,variable=\s] plot ({2*cosh(\s)*cos(\c)},{-2*sinh(\s)*sin(\c)});
+}
+\threepanels{%
+  \foreach \a in {0,45,90,135,180} \draw[warm,thick] (\a:0.368) -- (\a:2.718);
+  \foreach \r in {0.368,0.607,1,1.649,2.718} \draw[cool,thick,dashed] (\r,0) arc (0:180:\r);
+}
+\end{center}
+\emph{For the board:} vertical lines $x=0,\frac\pi4,\dots,\pi$ (solid) become rays and then confocal
+hyperbolas; horizontal lines $y=0,\pm\frac12,\pm1$ (dashed) become half-circles and then half-ellipses
+(upper halves for $y<0$, lower halves for $y>0$). The line $y=0$ goes onto the segment $[-2,2]$.
+
+\ex{Exercise 5}
+(a) $|-1-(-0.1)|=0.9<1.1$ and $|1-(-0.1)|=1.1$.\\
+(b) Values of $w$ (and their conjugates for $360^\circ-s$):\\[2pt]
+{\renewcommand{\arraystretch}{1.3}\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+$s$ & $0^\circ$ & $30^\circ$ & $60^\circ$ & $90^\circ$ & $120^\circ$ & $150^\circ$ & $180^\circ$\\ \midrule
+$w$ & $2$ & $1.681+0.016i$ & $0.855+0.094i$ & $-0.182+0.198i$ & $-1.139+0.236i$ & $-1.799+0.160i$ & $-2.033$\\
+\bottomrule
+\end{tabular}}\\[2pt]
+A symmetric wing about $4$ units long, thickest near the front, with a sharp edge at $w=2$.\\
+(c) $J'(z)=1-1/z^2=0$ at $z=\pm1$. The point $1$ lies on $C$, where $C$ is smooth: the angle at $1$,
+measured outside $C$, is $180^\circ$. $J$ doubles it to $360^\circ$, so the two sides of the image leave
+$w=2$ in the same direction: a cusp. The other critical point $-1$ is inside $C$, so $J'\neq0$ at every
+other point of $C$ and the image is smooth there.\\
+(d) $J(1)=2$, $J(1.2i)=1.2i-0.833i=0.367i$, $J(-1.2+0.2i)=-2.011+0.065i$, $J(-0.2-i)=-0.392-0.038i$.
+The wing is curved: its lower side is pushed up (the point below the middle is only $0.038$ below the
+axis, against $0.198$ for the symmetric wing).\\
+(e) For the symmetric wing (no circulation) the streamline along the real axis splits at the front
+stagnation point $J(-1.2)=-2.033$, runs along the upper and lower sides, and leaves at the sharp edge.
+
+\emph{Notes for the teacher.} For the circle $C$ (centre $c_0$, radius $R$) the flow with circulation
+$\Gamma$ has potential $\zeta+R^2/\zeta-\frac{i\Gamma}{2\pi}\log\zeta$ with $\zeta=z-c_0$. Making $z=1$ a
+stagnation point (the Kutta--Joukowski condition) gives $\Gamma=4\pi R\sin\gamma$, where
+$1-c_0=Re^{i\gamma}$. For the cambered wing, $R\approx1.1045$, $\gamma\approx-5.19^\circ$ and
+$\Gamma\approx-1.26$ (clockwise); the lift per unit length of wing is $\rho\,U\,|\Gamma|$, with $\rho$
+the density and $U$ the speed far away. For the symmetric wing $\gamma=0$ and there is no lift. This is
+the right-hand picture in ``the end of the story''; the figures were computed from exactly these formulas.
+
+\fi
