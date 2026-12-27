@@ -8,7 +8,7 @@ const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfa
 
 export const metadata: Metadata = {
   title: "Divakaran D | Academic Profile",
-  description: "Personal website of Divakaran D, Assistant Professor at Azim Premji University.",
+  description: "Personal website of Divakaran D, Associate Professor at Azim Premji University.",
 };
 
 export default function RootLayout({
