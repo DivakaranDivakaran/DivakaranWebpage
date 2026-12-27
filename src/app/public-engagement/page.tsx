@@ -1,8 +1,11 @@
 import { FaYoutube } from 'react-icons/fa';
-import { HiDocumentDownload } from 'react-icons/hi';
+import { HiDocumentDownload, HiExternalLink } from 'react-icons/hi';
 import fs from 'fs';
 import path from 'path';
 import talksData from '@/data/talks.json';
+// Extra links for engagement items (e.g. interactive tools). Kept here, outside
+// public/engagement, so that running the notes sync does not remove them.
+import engagementLinks from '@/data/engagement_links.json';
 
 interface OutreachItem {
   id: string;
@@ -96,14 +99,33 @@ export default function Talks() {
                   </p>
                 </div>
 
-                <a 
-                  href={item.pdfUrl}
-                  download
-                  className="flex items-center gap-2 self-start px-4 py-2 bg-[#8c1515]/10 text-[#8c1515] rounded-xl text-sm font-bold hover:bg-[#8c1515] hover:text-white transition-all"
-                >
-                  <HiDocumentDownload className="text-lg flex-shrink-0" />
-                  <span>Download Article (PDF)</span>
-                </a>
+                <div className="space-y-3">
+                  <div className="flex flex-wrap gap-3">
+                    <a 
+                      href={item.pdfUrl}
+                      download
+                      className="flex items-center gap-2 self-start px-4 py-2 bg-[#8c1515]/10 text-[#8c1515] rounded-xl text-sm font-bold hover:bg-[#8c1515] hover:text-white transition-all"
+                    >
+                      <HiDocumentDownload className="text-lg flex-shrink-0" />
+                      <span>Download Article (PDF)</span>
+                    </a>
+                    {engagementLinks.filter((link) => link.engagement === item.id).map((link) => (
+                      <a
+                        key={link.url}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 self-start px-4 py-2 bg-[#8c1515] text-white rounded-xl text-sm font-bold hover:bg-[#8c1515]/90 shadow-sm transition-all"
+                      >
+                        <HiExternalLink className="text-lg flex-shrink-0" />
+                        <span>{link.label}</span>
+                      </a>
+                    ))}
+                  </div>
+                  {engagementLinks.filter((link) => link.engagement === item.id && link.credit).map((link) => (
+                    <p key={link.url} className="text-xs text-stone-500">{link.credit}</p>
+                  ))}
+                </div>
               </div>
             ))}
           </div>

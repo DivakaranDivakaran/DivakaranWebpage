@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complex function visualiser | Divakaran D</title>
+<meta name="description" content="An interactive visualiser for complex functions f from C to C. Type a formula in z and see it as a transformation of draggable triangles and circles, of a Cartesian grid and of a polar grid of rays and circles, side by side in the z-plane and w-plane. Also shows the vector field and Pólya vector field with contour integrals, a rotatable 3D modular surface (analytic landscape), and heat maps including phase portraits and domain colouring. A conformal mapping explorer for complex analysis teaching.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1114);--panel:light-dark(#f4f4f1,#161a1e);--line:light-dark(#dcddd8,#2b3137);--ink:light-dark(#101418,#e9ecef);--mute:light-dark(#59626a,#9ba5ae);--acc:light-dark(#d4361b,#ff6a4d);--cv:light-dark(#ffffff,#0e1114);--axis:light-dark(#3a434b,#aeb8c0);--grid:light-dark(#ebece8,#1d2328)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+#app{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100%}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:12px max(16px,2vw) 10px}
+h1{margin:0;font-size:22px;line-height:1.05;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+h1 span{font-weight:500;color:var(--mute);margin-left:4px}
+#fnf{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;flex:1 1 460px;margin:0}
+#fnf>label{font:500 18px "JetBrains Mono",ui-monospace,monospace;white-space:nowrap}
+#expr{flex:1 1 220px;font:500 18px "JetBrains Mono",ui-monospace,monospace;padding:8px 12px;min-height:44px;border:2px solid var(--ink);border-radius:10px;background:var(--bg)}
+#expr.bad{border-color:var(--acc)}
+#preset{flex:0 1 230px}
+#pa{display:flex;align-items:center;gap:10px;flex:0 1 300px}
+#pa label{font:500 17px "JetBrains Mono",ui-monospace,monospace}
+#pa input{flex:1;accent-color:var(--acc)}
+#pa output{font:15px "JetBrains Mono",ui-monospace,monospace;min-width:4.5ch;text-align:right}
+#msg{flex-basis:100%;margin:-2px 0 0;font-size:14px;color:var(--acc)}
+select,input[type=number]{font-size:16px;padding:8px 10px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+</style>
+<header>
+  <h1>Complex functions <span>f : ℂ → ℂ</span></h1>
+  <form id="fnf" autocomplete="off">
+    <label for="expr">f(z) =</label>
+    <input id="expr" spellcheck="false" autocapitalize="off" value="z^2" aria-describedby="msg">
+    <select id="preset" aria-label="Example functions"></select>
+  </form>
+  <div id="pa" hidden><label for="aval">a =</label><input type="range" id="aval" min="-3" max="3" step="0.01" value="0.5"><output id="aout">0.50</output></div>
+  <p id="msg" role="status" hidden></p>
+</header>
+
+<style>
+nav{display:flex;gap:2px;overflow-x:auto;padding:0 max(16px,2vw);border-bottom:1px solid var(--line);scrollbar-width:none}
+nav button{flex:none;border:0;background:none;padding:10px 12px 9px;min-height:44px;font-weight:600;font-size:15px;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+</style>
+<nav id="tabs" role="tablist" aria-label="Visualisations">
+  <button role="tab" data-tab="shapes">Shapes</button>
+  <button role="tab" data-tab="cart">Cartesian grid</button>
+  <button role="tab" data-tab="polar">Polar grid</button>
+  <button role="tab" data-tab="vec">Vector field</button>
+  <button role="tab" data-tab="polya">Pólya field</button>
+  <button role="tab" data-tab="surf">Modular surface</button>
+  <button role="tab" data-tab="heat">Heat map</button>
+</nav>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 310px;min-height:0}
+#stage{position:relative;display:grid;gap:1px;background:var(--line);min-height:0}
+#stage.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pane{position:relative;background:var(--cv);overflow:hidden;min-height:0}
+.pane canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#cP{pointer-events:none}
+.cap{position:absolute;left:10px;top:10px;font-size:14px;font-weight:600;padding:3px 9px;border-radius:7px;background:color-mix(in srgb,var(--cv) 85%,transparent);pointer-events:none;max-width:calc(100% - 190px)}
+.zm{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.zm button{min-width:38px;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--cv) 88%,transparent);font-size:15px;font-weight:600;cursor:pointer}
+.zm button:hover{border-color:var(--mute)}
+#ro{position:absolute;left:10px;bottom:10px;font:13px/1.4 "JetBrains Mono",ui-monospace,monospace;padding:5px 9px;border-radius:7px;background:color-mix(in srgb,var(--cv) 88%,transparent);border:1px solid var(--line);pointer-events:none;max-width:calc(100% - 20px)}
+aside{border-left:1px solid var(--line);background:var(--panel);padding:16px;overflow-y:auto;display:grid;align-content:start;gap:14px}
+.vc{display:grid;gap:12px}
+.hint{margin:0;color:var(--mute);font-size:14px;line-height:1.45}
+aside button{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px;cursor:pointer}
+aside button:hover{border-color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button{flex:1 1 auto}
+.chips button{flex:0 1 auto;font-size:14px;min-height:40px;padding:6px 10px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.g2 label,.sel{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;font-size:14px;color:var(--mute)}
+.sl output{color:var(--ink);font:14px "JetBrains Mono",ui-monospace,monospace}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--acc);min-height:28px}
+.ck{display:flex;gap:10px;align-items:center;font-size:15px;min-height:34px;cursor:pointer}
+.ck input{width:19px;height:19px;accent-color:var(--acc);flex:none}
+.leg{width:100%;height:64px;display:block}
+.int{font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.int b{font-weight:500;color:var(--acc)}
+.int small{display:block;font:13px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--mute);margin-top:6px}
+details{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:30px}
+details p{margin:8px 0 0}
+code{font:13px "JetBrains Mono",ui-monospace,monospace;color:var(--ink)}
+.credit{margin:0;font-size:13px;line-height:1.5;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+.credit a{color:var(--acc);font-weight:600}
+@media (max-width:860px){
+  html,body,#app{height:auto}
+  #app{display:block}
+  main{display:block}
+  #stage.two{grid-template-columns:minmax(0,1fr)}
+  #stage .pane{height:min(88vw,460px)}
+  #stage.three .pane{height:min(100vw,540px)}
+  aside{border-left:0;border-top:1px solid var(--line)}
+}
+</style>
+<main>
+  <section id="stage" class="two" aria-label="Plots">
+    <div class="pane" id="paneA">
+      <canvas id="cA" aria-label="z-plane"></canvas>
+      <canvas id="cP" hidden></canvas>
+      <div class="cap" id="capA">z-plane</div>
+      <div class="zm"><button data-z="A+" aria-label="Zoom in">+</button><button data-z="A-" aria-label="Zoom out">−</button><button data-z="A0">Reset</button></div>
+    </div>
+    <div class="pane" id="paneB">
+      <canvas id="cB" aria-label="w-plane"></canvas>
+      <div class="cap">w-plane: images under f</div>
+      <div class="zm"><button data-z="B+" aria-label="Zoom in">+</button><button data-z="B-" aria-label="Zoom out">−</button><button data-z="B0">Fit</button></div>
+    </div>
+    <div class="pane" id="pane3" hidden>
+      <canvas id="c3" aria-label="Modular surface"></canvas>
+      <div class="cap" id="cap3">Modular surface</div>
+      <div class="zm"><button data-z="3+" aria-label="Zoom in">+</button><button data-z="3-" aria-label="Zoom out">−</button><button data-z="30">Reset</button></div>
+    </div>
+    <div id="ro" hidden></div>
+  </section>
+
+  <aside id="ctl">
+    <div class="vc" data-v="shapes">
+      <p class="hint">Drag a vertex or a circle’s centre; drag the small square on a circle to resize it; drag inside a shape to move it. Vertices A, B, C land at A′, B′, C′, and the arrows show orientation.</p>
+      <div class="row"><button id="addT">Add triangle</button><button id="addC">Add circle</button></div>
+      <div class="row"><button id="delS">Delete selected</button><button id="resS">Reset shapes</button></div>
+      <label class="ck"><input type="checkbox" id="fillS"> Fill shapes</label>
+      <label class="ck"><input type="checkbox" id="arrS"> Orientation arrows</label>
+    </div>
+
+    <div class="vc" data-v="cart">
+      <p class="hint">Vertical lines x = const are warm and horizontal lines y = const are cool, shaded by position. Point at a line to pick it out in both planes. Drag the corner squares to resize the region, or the centre ring to move it.</p>
+      <div class="g2">
+        <label>x from<input type="number" id="cx0" step="0.1"></label><label>x to<input type="number" id="cx1" step="0.1"></label>
+        <label>y from<input type="number" id="cy0" step="0.1"></label><label>y to<input type="number" id="cy1" step="0.1"></label>
+      </div>
+      <label class="sl"><span>Lines each way</span><output></output><input type="range" id="cn" min="2" max="40" step="1"></label>
+      <div class="row chips" id="cpre">
+        <button data-cr="sq">Square [−2, 2]²</button><button data-cr="hs">Strip 0 ≤ y ≤ 2π</button><button data-cr="vs">Strip |x| ≤ π/2</button><button data-cr="uh">Upper half-plane</button>
+      </div>
+    </div>
+
+    <div class="vc" data-v="polar">
+      <p class="hint">Circles |z| = r are blue, darker further out; rays arg z = θ take the colour of their angle. Point at one to pick it out in both planes. Drag the squares on the outer and inner circles to change the radii.</p>
+      <div class="g2">
+        <label>r from<input type="number" id="pr0" step="0.1" min="0"></label><label>r to<input type="number" id="pr1" step="0.1" min="0"></label>
+        <label>θ from (°)<input type="number" id="pt0" step="15"></label><label>θ to (°)<input type="number" id="pt1" step="15"></label>
+      </div>
+      <label class="sl"><span>Circles</span><output></output><input type="range" id="pnc" min="1" max="30" step="1"></label>
+      <label class="sl"><span>Rays</span><output></output><input type="range" id="pnr" min="2" max="72" step="1"></label>
+      <div class="row chips" id="ppre">
+        <button data-pr="disc">Disc |z| ≤ 2</button><button data-pr="unit">Unit disc</button><button data-pr="quad">First quadrant</button><button data-pr="ann">Annulus ½ ≤ |z| ≤ 2</button>
+      </div>
+    </div>
+
+    <div class="vc" data-v="shapes cart polar">
+      <div class="row"><button id="fit">Fit image to view</button><button id="rstv">Reset both views</button></div>
+    </div>
+
+    <div class="vc" data-v="vec polya">
+      <p class="hint" data-v="vec">The arrow at z is the vector f(z) = (Re f, Im f).</p>
+      <p class="hint" data-v="polya">The arrow at z is the Pólya vector conj f(z) = (Re f, −Im f). For holomorphic f this field has no divergence and no curl away from singularities, and ∮ f dz = circulation + i·flux.</p>
+      <label class="sel">Arrows<select id="vm"><option value="unit">Unit length, colour shows |f|</option><option value="scaled">Length proportional to |f|</option></select></label>
+      <label class="sl"><span>Arrow spacing</span><output></output><input type="range" id="vsp" min="18" max="64" step="1"></label>
+      <label class="sel">Background<select id="vbg"><option value="none">None</option><option value="phase">Phase portrait</option><option value="mod">|f| heat map</option></select></label>
+      <label class="ck"><input type="checkbox" id="vpart"> Flow particles</label>
+      <label class="ck"><input type="checkbox" id="vcont"> Contour circle (drag centre or rim)</label>
+      <div id="vint" class="int"></div>
+      <canvas id="vleg" class="leg" aria-label="Colour key for |f|"></canvas>
+    </div>
+
+    <div class="vc" data-v="surf">
+      <p class="hint">Height is |f(z)| over a square in the z-plane, cut off at the height cap, so poles show as flat-topped towers and zeros touch the floor. Drag to rotate, scroll or pinch to zoom, double-click to reset.</p>
+      <label class="sel">Height<select id="sh"><option value="lin">|f|</option><option value="log">log(1 + |f|)</option></select></label>
+      <label class="sel">Colour<select id="sc"><option value="phase">Phase arg f</option><option value="height">Height</option></select></label>
+      <label class="sl"><span>Height cap</span><output></output><input type="range" id="scap" min="1" max="30" step="0.5"></label>
+      <label class="sl"><span>Vertical scale</span><output></output><input type="range" id="svs" min="0.2" max="3" step="0.05"></label>
+      <label class="sl"><span>Half-width of square</span><output></output><input type="range" id="sR" min="0.5" max="10" step="0.1"></label>
+      <div class="g2"><label>centre x<input type="number" id="scx" step="0.1"></label><label>centre y<input type="number" id="scy" step="0.1"></label></div>
+      <label class="sl"><span>Resolution</span><output></output><input type="range" id="sN" min="24" max="140" step="2"></label>
+      <label class="ck"><input type="checkbox" id="smesh"> Mesh lines</label>
+      <div class="row"><button id="scam">Reset camera</button></div>
+    </div>
+
+    <div class="vc" data-v="heat">
+      <label class="sel">Show<select id="hm">
+        <option value="enh">Enhanced phase portrait</option>
+        <option value="phase">Phase portrait (arg f)</option>
+        <option value="dom">Domain colouring (arg f and |f|)</option>
+        <option value="mod">Modulus |f|</option>
+        <option value="re">Real part Re f</option>
+        <option value="im">Imaginary part Im f</option>
+      </select></label>
+      <label class="ck" id="hlogw"><input type="checkbox" id="hlog"> Log scale for |f|</label>
+      <label class="ck"><input type="checkbox" id="hri"> Level curves of Re f and Im f</label>
+      <label class="sel">Level spacing<select id="hsp"><option value="auto">Automatic</option><option>0.1</option><option>0.25</option><option>0.5</option><option>1</option><option>2</option><option>5</option></select></label>
+      <label class="ck"><input type="checkbox" id="hmc"> Level curves of |f| at powers of 2</label>
+      <div><p class="hint" id="hlc"></p><canvas id="hleg" class="leg" aria-label="Colour key"></canvas></div>
+      <p class="hint" id="hnote"></p>
+    </div>
+
+    <details>
+      <summary>Formula syntax</summary>
+      <p>Variables: <code>z</code>, <code>x</code> = Re z, <code>y</code> = Im z, and a parameter <code>a</code> (a slider appears when you use it). Constants: <code>i</code>, <code>pi</code> or <code>π</code>, <code>e</code>.</p>
+      <p>Operations: <code>+ − * / ^</code>, brackets, <code>|z|</code>, and implicit multiplication such as <code>2z</code>, <code>(z+1)(z−1)</code>, <code>sin z</code>.</p>
+      <p>Functions: <code>exp log sqrt sin cos tan sec csc cot sinh cosh tanh asin acos atan gamma conj re im abs arg</code>.</p>
+      <p><code>log</code>, <code>sqrt</code> and non-integer powers use principal branches, cut along the negative real axis.</p>
+    </details>
+    <p class="credit">Built by Claude, an AI model made by Anthropic, for Divakaran D’s lecture series on the geometry of complex differentiation at Kannur University, December 2026. <a href="/public-engagement">Lecture notes and more</a></p>
+  </aside>
+</main>
+</div>
+
+<div id="probes" hidden><i data-k="cv" style="color:var(--cv)"></i><i data-k="ink" style="color:var(--ink)"></i><i data-k="mute" style="color:var(--mute)"></i><i data-k="axis" style="color:var(--axis)"></i><i data-k="grid" style="color:var(--grid)"></i><i data-k="line" style="color:var(--line)"></i><i data-k="acc" style="color:var(--acc)"></i></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const TAU=2*Math.PI, PI=Math.PI;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const fin=w=>Number.isFinite(w[0])&&Number.isFinite(w[1]);
+const r2=v=>Math.round(v*100)/100;
+const F13='13px "Instrument Sans",system-ui,sans-serif', F14B='600 14px "Instrument Sans",system-ui,sans-serif';
+
+/* ---------- complex arithmetic ---------- */
+const ONE=[1,0];
+const cadd=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const csub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+const cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
+const cdiv=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]};
+const cexp=a=>{const e=Math.exp(a[0]);return[e*Math.cos(a[1]),e*Math.sin(a[1])]};
+const clog=a=>[Math.log(Math.hypot(a[0],a[1])),Math.atan2(a[1],a[0])];
+const csqrt=a=>{const r=Math.hypot(a[0],a[1]),re=Math.sqrt((r+a[0])/2),im=Math.sqrt(Math.max(0,(r-a[0])/2));return[re,a[1]<0?-im:im]};
+const cipow=(a,n)=>{const neg=n<0;n=Math.abs(n);let r=[1,0],b=a;while(n){if(n&1)r=cmul(r,b);n=Math.floor(n/2);if(n)b=cmul(b,b);}return neg?cdiv(ONE,r):r};
+const cpow=(a,b)=>{
+  if(b[1]===0&&Number.isInteger(b[0])&&Math.abs(b[0])<=1024)return cipow(a,b[0]);
+  if(a[0]===0&&a[1]===0)return b[0]>0?[0,0]:[NaN,NaN];
+  return cexp(cmul(b,clog(a)));
+};
+const csin=a=>[Math.sin(a[0])*Math.cosh(a[1]),Math.cos(a[0])*Math.sinh(a[1])];
+const ccos=a=>[Math.cos(a[0])*Math.cosh(a[1]),-Math.sin(a[0])*Math.sinh(a[1])];
+const ctan=a=>{const x=2*a[0],y=2*a[1];if(Math.abs(y)>40)return[0,Math.sign(y)];const d=Math.cos(x)+Math.cosh(y);return[Math.sin(x)/d,Math.sinh(y)/d]};
+const csinh=a=>[Math.sinh(a[0])*Math.cos(a[1]),Math.cosh(a[0])*Math.sin(a[1])];
+const ccosh=a=>[Math.cosh(a[0])*Math.cos(a[1]),Math.sinh(a[0])*Math.sin(a[1])];
+const ctanh=a=>{const x=2*a[0],y=2*a[1];if(Math.abs(x)>40)return[Math.sign(x),0];const d=Math.cosh(x)+Math.cos(y);return[Math.sinh(x)/d,Math.sin(y)/d]};
+const casin=a=>{const s=csqrt(csub(ONE,cmul(a,a))),l=clog(cadd([-a[1],a[0]],s));return[l[1],-l[0]]};
+const cacos=a=>{const s=casin(a);return[PI/2-s[0],-s[1]]};
+const catan=a=>{const iz=[-a[1],a[0]],d=csub(clog(csub(ONE,iz)),clog(cadd(ONE,iz)));return[-d[1]/2,d[0]/2]};
+const LG=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+const cgamma=a=>{
+  if(a[0]<0.5)return cdiv([PI,0],cmul(csin([PI*a[0],PI*a[1]]),cgamma([1-a[0],-a[1]])));
+  const z=[a[0]-1,a[1]];let x=[LG[0],0];
+  for(let k=1;k<9;k++)x=cadd(x,cdiv([LG[k],0],[z[0]+k,z[1]]));
+  const t=[z[0]+7.5,z[1]],e=cexp(csub(cmul([z[0]+0.5,z[1]],clog(t)),t)),r=cmul(e,x);
+  return[r[0]*2.5066282746310002,r[1]*2.5066282746310002];
+};
+
+/* ---------- formula parser ---------- */
+const FUN={exp:cexp,log:clog,ln:clog,sqrt:csqrt,sin:csin,cos:ccos,tan:ctan,
+  sec:a=>cdiv(ONE,ccos(a)),csc:a=>cdiv(ONE,csin(a)),cot:a=>cdiv(ONE,ctan(a)),
+  sinh:csinh,cosh:ccosh,tanh:ctanh,asin:casin,acos:cacos,atan:catan,arcsin:casin,arccos:cacos,arctan:catan,
+  conj:a=>[a[0],-a[1]],re:a=>[a[0],0],im:a=>[a[1],0],Re:a=>[a[0],0],Im:a=>[a[1],0],
+  abs:a=>[Math.hypot(a[0],a[1]),0],arg:a=>[Math.atan2(a[1],a[0]),0],gamma:cgamma,Gamma:cgamma};
+const CONST={pi:[PI,0],'π':[PI,0],e:[Math.E,0],i:[0,1]};
+const NAMES=[...Object.keys(FUN),...Object.keys(CONST),'z','x','y','a'].sort((p,q)=>q.length-p.length);
+
+function tokenize(s){
+  s=s.replace(/\*\*/g,'^').replace(/[·×]/g,'*').replace(/[−–]/g,'-').replace(/√/g,' sqrt ').replace(/\[/g,'(').replace(/\]/g,')');
+  const out=[];let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/\s/.test(c)){i++;continue}
+    if(/[0-9.]/.test(c)){
+      const m=s.slice(i).match(/^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/);
+      if(!m)throw Error('Cannot read the number at “'+s.slice(i,i+6)+'”');
+      out.push({t:'num',v:parseFloat(m[0])});i+=m[0].length;continue;
+    }
+    if(/[A-Za-zπ]/.test(c)){
+      let j=i;while(j<s.length&&/[A-Za-zπ]/.test(s[j]))j++;
+      let w=s.slice(i,j);i=j;
+      while(w){
+        const n=NAMES.find(n=>w.startsWith(n));
+        if(!n)throw Error('Unknown name “'+w+'”');
+        out.push(FUN[n]?{t:'fn',v:n}:{t:'id',v:n});w=w.slice(n.length);
+      }
+      continue;
+    }
+    if('+-*/^(),|'.includes(c)){out.push({t:c});i++;continue}
+    throw Error('Unexpected character “'+c+'”');
+  }
+  return out;
+}
+function parse(src){
+  const T=tokenize(src);let p=0,absD=0;
+  if(!T.length)throw Error('Type a formula in z');
+  const peek=()=>T[p],next=()=>T[p++];
+  const expect=t=>{if(!T[p]||T[p].t!==t)throw Error('Expected “'+t+'”');p++};
+  const starts=k=>k&&(k.t==='num'||k.t==='id'||k.t==='fn'||k.t==='('||(k.t==='|'&&absD===0));
+  function expr(){let n=term();while(peek()&&(peek().t==='+'||peek().t==='-')){const o=next().t,m=term();n=[o,n,m]}return n}
+  function term(){let n=unary();for(;;){const k=peek();if(k&&(k.t==='*'||k.t==='/')){next();n=[k.t,n,unary()]}else if(starts(k))n=['*',n,power()];else break}return n}
+  function unary(){const k=peek();if(k&&k.t==='-'){next();return['neg',unary()]}if(k&&k.t==='+'){next();return unary()}return power()}
+  function power(){const b=primary();if(peek()&&peek().t==='^'){next();return['^',b,unary()]}return b}
+  function primary(){
+    const k=next();if(!k)throw Error('The formula ends too early');
+    if(k.t==='num')return['num',k.v];
+    if(k.t==='id')return['id',k.v];
+    if(k.t==='fn'){let arg;if(peek()&&peek().t==='('){next();arg=expr();expect(')')}else arg=power();return['fn',k.v,arg]}
+    if(k.t==='('){const n=expr();expect(')');return n}
+    if(k.t==='|'&&absD===0){absD++;const n=expr();absD--;expect('|');return['fn','abs',n]}
+    throw Error('Unexpected “'+k.t+'”');
+  }
+  const n=expr();
+  if(p<T.length)throw Error('Unexpected “'+(T[p].v??T[p].t)+'”');
+  return n;
+}
+const P={a:0.5};
+function compile(n){
+  switch(n[0]){
+    case 'num':{const c=[n[1],0];return()=>c}
+    case 'id':
+      if(n[1]==='z')return(x,y)=>[x,y];
+      if(n[1]==='x')return x=>[x,0];
+      if(n[1]==='y')return(x,y)=>[y,0];
+      if(n[1]==='a')return()=>[P.a,0];
+      {const c=CONST[n[1]];return()=>c}
+    case 'neg':{const f=compile(n[1]);return(x,y)=>{const v=f(x,y);return[-v[0],-v[1]]}}
+    case 'fn':{const g=FUN[n[1]],f=compile(n[2]);return(x,y)=>g(f(x,y))}
+    case '^':{
+      const f=compile(n[1]);
+      if(n[2][0]==='num'&&Number.isInteger(n[2][1])){
+        const k=n[2][1];
+        if(k===2)return(x,y)=>{const v=f(x,y);return[v[0]*v[0]-v[1]*v[1],2*v[0]*v[1]]};
+        return(x,y)=>cipow(f(x,y),k);
+      }
+      const g=compile(n[2]);return(x,y)=>cpow(f(x,y),g(x,y));
+    }
+    default:{const f=compile(n[1]),g=compile(n[2]),op={'+':cadd,'-':csub,'*':cmul,'/':cdiv}[n[0]];return(x,y)=>op(f(x,y),g(x,y))}
+  }
+}
+
+/* ---------- colour ---------- */
+function hsv(h,s,v,d,p){
+  const h6=h*6,k=Math.floor(h6),f=h6-k,a=v*(1-s),b=v*(1-s*f),c=v*(1-s*(1-f));let r,g,bl;
+  switch(((k%6)+6)%6){case 0:r=v;g=c;bl=a;break;case 1:r=b;g=v;bl=a;break;case 2:r=a;g=v;bl=c;break;case 3:r=a;g=b;bl=v;break;case 4:r=c;g=a;bl=v;break;default:r=v;g=a;bl=b}
+  d[p]=r*255;d[p+1]=g*255;d[p+2]=bl*255;d[p+3]=255;
+}
+function hsl(h,s,l,d,p){const v=l+s*Math.min(l,1-l);hsv(h,v?2*(1-l/v):0,v,d,p)}
+const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+function rampRGB(st,t){const n=st.length-1,u=clamp(t,0,1)*n,k=Math.min(n-1,Math.floor(u)),f=u-k,a=st[k],b=st[k+1];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
+const rgbs=c=>`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
+const mkLut=fn=>{const L=new Uint8Array(768);for(let i=0;i<256;i++){const c=fn(i/255);L[3*i]=clamp(c[0],0,255);L[3*i+1]=clamp(c[1],0,255);L[3*i+2]=clamp(c[2],0,255)}return L};
+const VIR=mkLut(t=>{const c=[[0.2777273272234177,0.005407344544966578,0.3340998053353061],[0.1050930431085774,1.404613529898575,1.384590162594685],[-0.3308618287255563,0.214847559468213,0.09509516302823659],[-4.634230498983486,-5.799100973351585,-19.33244095627987],[6.228269936347081,14.17993336680509,56.69055260068105],[4.776384997670288,-13.74514537774601,-65.35303263337234],[-5.435455855934631,4.645852612178535,26.3124352495832]];return[0,1,2].map(j=>{let v=0;for(let k=6;k>=0;k--)v=v*t+c[k][j];return v*255})});
+const DIVS=['#2166ac','#4393c3','#92c5de','#d1e5f0','#f7f7f7','#fddbc7','#f4a582','#d6604d','#b2182b'].map(hx);
+const DIV=mkLut(t=>rampRGB(DIVS,t));
+const VRr=['#4a63e0','#25a89a','#e8a23a','#e0393a'].map(hx);
+function lut(L,t,d,p){const i=((clamp(t,0,1)*255+0.5)|0)*3;d[p]=L[i];d[p+1]=L[i+1];d[p+2]=L[i+2];d[p+3]=255}
+const PAL_L=['#d4361b','#1f5fd6','#0f9a68','#9b36d4','#d48700','#0a8ca0'];
+const PAL_D=['#ff6a4d','#5f95ff','#33d29c','#c784ff','#ffb63d','#41d1e6'];
+const RAMPS={l:{warm:['#eba01a','#c4122f'].map(hx),cool:['#5ab6e2','#1b3fae'].map(hx)},d:{warm:['#ffc24a','#ff4f6a'].map(hx),cool:['#93dbff','#5876ff'].map(hx)}};
+const COL={};let DARK=false;
+function readCol(){
+  for(const el of $('probes').children)COL[el.dataset.k]=getComputedStyle(el).color;
+  const m=(COL.cv.match(/[\d.]+/g)||[255,255,255]).map(Number);
+  DARK=(0.3*m[0]+0.59*m[1]+0.11*m[2])<128;
+}
+
+/* ---------- formatting ---------- */
+const minus=s=>s.replace(/-/g,'−');
+const fmt=v=>{if(!Number.isFinite(v))return v===Infinity?'∞':v===-Infinity?'−∞':'undefined';const a=Math.abs(v);if(a<5e-13)return'0';if(a<1e-3||a>=1e5)return minus(v.toExponential(2));return minus(String(+v.toPrecision(4)))};
+const fmtC=w=>{if(!fin(w))return'undefined';const[re,im]=w,sc=Math.max(Math.abs(re),Math.abs(im))*1e-12;if(Math.abs(im)<=sc)return fmt(re);if(Math.abs(re)<=sc)return(Math.abs(im)===1?(im<0?'−':''):fmt(im))+'i';return fmt(re)+(im<0?' − ':' + ')+fmt(Math.abs(im))+'i'};
+const nice=x=>{const p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p};
+const lbl=(v,d)=>minus((Math.abs(v)<1e-12?0:v).toFixed(d));
+const lblI=(v,d)=>{const t=lbl(v,d);return t==='0'?'0':t==='1'?'i':t==='−1'?'−i':t+'i'};
+
+/* ---------- state ---------- */
+const DEF={
+  cart:{x0:-2,x1:2,y0:-2,y1:2,n:16},
+  polar:{r0:0,r1:2,t0:0,t1:360,nc:8,nr:24},
+  vec:{mode:'unit',sp:30,bg:'none',parts:false,cont:true,c:[0.4,0.3],r:1.2},
+  surf:{az:-0.8,el:0.6,zoom:1,R:2.5,cx:0,cy:0,N:80,cap:6,vs:1,log:false,col:'phase',mesh:true},
+  heat:{mode:'enh',log:true,ri:false,mc:false,sp:'auto'}
+};
+const defShapes=()=>[
+  {t:'tri',p:[[0.35,0.3],[1.5,0.45],[0.75,1.45]]},
+  {t:'circ',c:[-1.05,0.85],r:0.45},
+  {t:'tri',p:[[-1.5,-0.35],[-0.45,-1.4],[-0.3,-0.35]]},
+  {t:'circ',c:[1.15,-1.05],r:0.38}];
+const S={expr:'z^2',f:(x,y)=>[x*x-y*y,2*x*y],usesA:false,view:'shapes',interacting:false,
+  shapes:defShapes(),sel:-1,fill:true,arrows:true,hover:null,hl:null,
+  cart:{...DEF.cart},polar:{...DEF.polar},vec:{...DEF.vec,c:[...DEF.vec.c]},surf:{...DEF.surf},heat:{...DEF.heat}};
+const TR=['shapes','cart','polar'];
+const VIEWS=[['shapes','shapes'],['cart','cartesian-grid'],['polar','polar-grid'],['vec','vector-field'],['polya','polya-field'],['surf','modular-surface'],['heat','heat-map']];
+const KEY='complex-visualiser-v1';
+function save(){clearTimeout(save.t);save.t=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify({expr:S.expr,a:P.a,view:S.view,shapes:S.shapes,fill:S.fill,arrows:S.arrows,cart:S.cart,polar:S.polar,vec:S.vec,surf:S.surf,heat:S.heat}))}catch(e){}},300)}
+function load(){
+  try{
+    const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o||typeof o!=='object')return;
+    if(typeof o.expr==='string')S.expr=o.expr;
+    if(typeof o.a==='number'&&Number.isFinite(o.a))P.a=clamp(o.a,-3,3);
+    if(VIEWS.some(v=>v[0]===o.view))S.view=o.view;
+    const pt=q=>Array.isArray(q)&&q.length===2&&q.every(Number.isFinite);
+    if(Array.isArray(o.shapes))S.shapes=o.shapes.filter(s=>s&&((s.t==='tri'&&Array.isArray(s.p)&&s.p.length===3&&s.p.every(pt))||(s.t==='circ'&&pt(s.c)&&Number.isFinite(s.r)&&s.r>0))).slice(0,20);
+    if(typeof o.fill==='boolean')S.fill=o.fill;
+    if(typeof o.arrows==='boolean')S.arrows=o.arrows;
+    for(const k of Object.keys(DEF)){const src=o[k];if(!src||typeof src!=='object')continue;for(const f of Object.keys(DEF[k])){const d=DEF[k][f],v=src[f];if(Array.isArray(d)){if(pt(v))S[k][f]=[...v]}else if(typeof v===typeof d&&(typeof v!=='number'||Number.isFinite(v)))S[k][f]=v}}
+  }catch(e){}
+}
+
+/* ---------- planes ---------- */
+let pending=false;
+function req(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;render()})}}
+const SYNC=[];const syncAll=()=>SYNC.forEach(f=>f());
+class Plane{
+  constructor(cv){this.cv=cv;this.ctx=cv.getContext('2d');this.cx=0;this.cy=0;this.half=2.5;this.w=1;this.h=1;this.d=1;this.s=1;this.hooks={};this.bind()}
+  resize(){const r=this.cv.getBoundingClientRect();this.d=window.devicePixelRatio||1;this.w=Math.max(1,r.width);this.h=Math.max(1,r.height);this.cv.width=Math.round(this.w*this.d);this.cv.height=Math.round(this.h*this.d);this.upd()}
+  upd(){this.s=Math.min(this.w,this.h)/(2*this.half)}
+  set(cx,cy,half){this.cx=cx;this.cy=cy;this.half=half;this.upd()}
+  X(x){return this.w/2+(x-this.cx)*this.s}
+  Y(y){return this.h/2-(y-this.cy)*this.s}
+  wx(X){return this.cx+(X-this.w/2)/this.s}
+  wy(Y){return this.cy-(Y-this.h/2)/this.s}
+  begin(){const c=this.ctx;c.setTransform(this.d,0,0,this.d,0,0);c.globalAlpha=1;c.setLineDash([]);c.fillStyle=COL.cv;c.fillRect(0,0,this.w,this.h);return c}
+  zoomAt(f,X=this.w/2,Y=this.h/2){const x=this.wx(X),y=this.wy(Y);this.half=clamp(this.half*f,1e-4,1e5);this.upd();this.cx=x-(X-this.w/2)/this.s;this.cy=y+(Y-this.h/2)/this.s}
+  axes(over){
+    const c=this.ctx,st=nice(90/this.s),dg=Math.max(0,-Math.floor(Math.log10(st)+1e-9));
+    const i0=Math.ceil(this.wx(0)/st),i1=Math.floor(this.wx(this.w)/st),j0=Math.ceil(this.wy(this.h)/st),j1=Math.floor(this.wy(0)/st);
+    c.lineWidth=1;
+    if(!over){c.strokeStyle=COL.grid;c.beginPath();for(let i=i0;i<=i1;i++){const X=Math.round(this.X(i*st))+.5;c.moveTo(X,0);c.lineTo(X,this.h)}for(let j=j0;j<=j1;j++){const Y=Math.round(this.Y(j*st))+.5;c.moveTo(0,Y);c.lineTo(this.w,Y)}c.stroke()}
+    const ax=this.X(0),ay=this.Y(0);
+    c.strokeStyle=over?'rgba(0,0,0,.5)':COL.axis;c.beginPath();c.moveTo(0,ay);c.lineTo(this.w,ay);c.moveTo(ax,0);c.lineTo(ax,this.h);c.stroke();
+    c.font=F13;c.lineWidth=3;c.lineJoin='round';c.strokeStyle=COL.cv;c.fillStyle=over?COL.ink:COL.mute;
+    const ly=clamp(ay+5,4,this.h-20),lx=clamp(ax+6,4,this.w-50);
+    c.textAlign='center';c.textBaseline='top';
+    for(let i=i0;i<=i1;i++){if(!i)continue;const t=lbl(i*st,dg),X=this.X(i*st);c.strokeText(t,X,ly);c.fillText(t,X,ly)}
+    c.textAlign='left';c.textBaseline='middle';
+    for(let j=j0;j<=j1;j++){if(!j)continue;const t=lblI(j*st,dg),Y=this.Y(j*st);c.strokeText(t,lx,Y);c.fillText(t,lx,Y)}
+  }
+  bind(){
+    const cv=this.cv,pts=new Map();let drag=null,pan=null,pin=null;
+    const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+    cv.addEventListener('pointerdown',e=>{
+      try{cv.setPointerCapture(e.pointerId)}catch(_){}
+      const p=pos(e);pts.set(e.pointerId,p);
+      if(pts.size===2){drag=null;pan=null;const[a,b]=[...pts.values()],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;pin={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,half:this.half,x:this.wx(mx),y:this.wy(my)};S.interacting=true;return}
+      if(pts.size>2)return;
+      const z=[this.wx(p[0]),this.wy(p[1])];
+      drag=(this.hooks.down&&this.hooks.down(z,p[0],p[1],e))||null;
+      if(!drag){pan={X:p[0],Y:p[1],cx:this.cx,cy:this.cy};cv.style.cursor='grabbing'}
+      S.hover=null;S.interacting=true;req();
+    });
+    cv.addEventListener('pointermove',e=>{
+      const p=pos(e);
+      if(pts.has(e.pointerId))pts.set(e.pointerId,p);
+      if(pin&&pts.size===2){const[a,b]=[...pts.values()],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;this.half=clamp(pin.half*pin.d/(Math.hypot(a[0]-b[0],a[1]-b[1])||1),1e-4,1e5);this.upd();this.cx=pin.x-(mx-this.w/2)/this.s;this.cy=pin.y+(my-this.h/2)/this.s;this.hooks.view&&this.hooks.view();req();return}
+      const z=[this.wx(p[0]),this.wy(p[1])];
+      if(drag){drag(z);syncAll();req()}
+      else if(pan){this.cx=pan.cx-(p[0]-pan.X)/this.s;this.cy=pan.cy+(p[1]-pan.Y)/this.s;this.hooks.view&&this.hooks.view();req()}
+      else if(!pts.size){if(this.hooks.hover&&this.hooks.hover(z,p[0],p[1]))req();cv.style.cursor=(this.hooks.cursor&&this.hooks.cursor(z,p[0],p[1]))||'grab'}
+    });
+    const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pin=null;if(!pts.size){const was=!!(drag||pan);drag=null;pan=null;S.interacting=false;cv.style.cursor='grab';if(was&&this.hooks.up)this.hooks.up();req()}};
+    cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+    cv.addEventListener('pointerleave',()=>{if(!pts.size&&this.hooks.hover&&this.hooks.hover(null))req()});
+    cv.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e);this.zoomAt(Math.exp(e.deltaY*(e.deltaMode?0.05:0.0015)),p[0],p[1]);this.hooks.view&&this.hooks.view();S.interacting=true;clearTimeout(this.wt);this.wt=setTimeout(()=>{S.interacting=false;req()},170);req()},{passive:false});
+  }
+}
+const A=new Plane($('cA')),B=new Plane($('cB'));
+const cP=$('cP'),ro=$('ro'),stage=$('stage');
+
+/* ---------- drawing helpers ---------- */
+function base(pl){pl.begin();pl.axes()}
+function strokeSegs(c,segs){c.beginPath();for(const sg of segs){c.moveTo(sg[0][0],sg[0][1]);for(let i=1;i<sg.length;i++)c.lineTo(sg[i][0],sg[i][1])}c.stroke()}
+function domCurve(c,par,n){for(let k=0;k<=n;k++){const z=par(k/n),X=A.X(z[0]),Y=A.Y(z[1]);k?c.lineTo(X,Y):c.moveTo(X,Y)}}
+function knob(c,X,Y,col,r=5.5){c.beginPath();c.arc(X,Y,r,0,TAU);c.fillStyle=COL.cv;c.fill();c.lineWidth=2;c.strokeStyle=col;c.stroke()}
+function sq(c,X,Y,col){c.fillStyle=COL.cv;c.fillRect(X-5,Y-5,10,10);c.lineWidth=2;c.strokeStyle=col;c.strokeRect(X-5,Y-5,10,10)}
+function dot(c,X,Y,r,col){c.beginPath();c.arc(X,Y,r,0,TAU);c.fillStyle=col;c.fill()}
+function arrowTip(c,X,Y,ux,uy,s,col){const m=Math.hypot(ux,uy);if(!(m>1e-12))return;ux/=m;uy/=m;c.fillStyle=col;c.beginPath();c.moveTo(X,Y);c.lineTo(X-ux*s-uy*s*0.5,Y-uy*s+ux*s*0.5);c.lineTo(X-ux*s+uy*s*0.5,Y-uy*s-ux*s*0.5);c.closePath();c.fill()}
+function label(c,t,X,Y,cx,cy,col){let dx=X-cx,dy=Y-cy;const m=Math.hypot(dx,dy);if(m<1e-6){dx=0.7;dy=-0.7}else{dx/=m;dy/=m}const x=X+dx*15,y=Y+dy*15;c.font=F14B;c.textAlign='center';c.textBaseline='middle';c.lineWidth=3.5;c.lineJoin='round';c.strokeStyle=COL.cv;c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y)}
+function crossAt(c,X,Y){c.save();c.lineWidth=4;c.strokeStyle=COL.cv;c.beginPath();c.arc(X,Y,6,0,TAU);c.stroke();c.lineWidth=2;c.strokeStyle=COL.ink;c.beginPath();c.arc(X,Y,6,0,TAU);c.moveTo(X-11,Y);c.lineTo(X-3,Y);c.moveTo(X+3,Y);c.lineTo(X+11,Y);c.moveTo(X,Y-11);c.lineTo(X,Y-3);c.moveTo(X,Y+3);c.lineTo(X,Y+11);c.stroke();c.restore()}
+
+/* adaptive mapping of a curve t∈[0,1] → z(t) through f into plane pl (screen coords) */
+function mapCurve(par,n,pl){
+  const segs=[],f=S.f,W=pl.w,H=pl.h;let cur=[];
+  const pr=t=>{const z=par(t),w=f(z[0],z[1]);return[pl.X(w[0]),pl.Y(w[1]),t]};
+  const ok=p=>p[0]===p[0]&&p[1]===p[1]&&Math.abs(p[0])<1e6&&Math.abs(p[1])<1e6;
+  const flush=()=>{if(cur.length>1)segs.push(cur);cur=[]};
+  const off=(p,q)=>(p[0]<-40&&q[0]<-40)||(p[0]>W+40&&q[0]>W+40)||(p[1]<-40&&q[1]<-40)||(p[1]>H+40&&q[1]>H+40);
+  const sub=(p,q,d)=>{
+    const po=ok(p),qo=ok(q);
+    if(po&&qo){
+      const dx=q[0]-p[0],dy=q[1]-p[1],L=dx*dx+dy*dy;
+      if(L>9&&!off(p,q)){if(d<9){const m=pr((p[2]+q[2])/2);sub(p,m,d+1);sub(m,q,d+1);return}if(L>1600)flush()}
+      cur.push(q);return;
+    }
+    if(po!==qo&&d<9){const m=pr((p[2]+q[2])/2);sub(p,m,d+1);sub(m,q,d+1);return}
+    flush();if(qo)cur.push(q);
+  };
+  let p=pr(0);if(ok(p))cur.push(p);
+  for(let k=1;k<=n;k++){const q=pr(k/n);sub(p,q,0);p=q}
+  flush();return segs;
+}
+function drawProbe(){
+  const z=S.hover;if(!z)return;
+  crossAt(A.ctx,A.X(z[0]),A.Y(z[1]));
+  const w=S.f(z[0],z[1]);if(fin(w))crossAt(B.ctx,B.X(w[0]),B.Y(w[1]));
+}
+function showRO(z,txt){
+  if(txt){ro.hidden=false;ro.textContent=txt;return}
+  if(!z){ro.hidden=true;return}
+  const w=S.f(z[0],z[1]);ro.hidden=false;
+  ro.textContent=TR.includes(S.view)?`z = ${fmtC(z)}  ↦  f(z) = ${fmtC(w)}`:`z = ${fmtC(z)}   f(z) = ${fmtC(w)}   |f| = ${fmt(Math.hypot(w[0],w[1]))}   arg f = ${fmt(Math.atan2(w[1],w[0]))}`;
+}
+const pal=()=>DARK?PAL_D:PAL_L;
+const ramps=()=>DARK?RAMPS.d:RAMPS.l;
+
+/* ---------- shapes ---------- */
+function shapePar(sh){
+  if(sh.t==='tri'){const p=sh.p;return t=>{const u=t*3,k=Math.min(2,Math.floor(u)),s=u-k,a=p[k],b=p[(k+1)%3];return[a[0]+(b[0]-a[0])*s,a[1]+(b[1]-a[1])*s]}}
+  const c=sh.c,r=sh.r;return t=>[c[0]+r*Math.cos(TAU*t),c[1]+r*Math.sin(TAU*t)];
+}
+function inside(sh,z){
+  if(sh.t==='circ')return Math.hypot(z[0]-sh.c[0],z[1]-sh.c[1])<sh.r;
+  const[a,b,c]=sh.p,s=(p,q)=>(q[0]-p[0])*(z[1]-p[1])-(q[1]-p[1])*(z[0]-p[0]);
+  const d1=s(a,b),d2=s(b,c),d3=s(c,a);return(d1>=0&&d2>=0&&d3>=0)||(d1<=0&&d2<=0&&d3<=0);
+}
+const near=(sx,sy,X,Y,t)=>Math.hypot(X-sx,Y-sy)<t;
+const tolOf=e=>e&&e.pointerType==='touch'?20:10;
+function mover(sh,z0){let last=z0;return z=>{const dx=z[0]-last[0],dy=z[1]-last[1];last=z;if(sh.t==='tri')sh.p=sh.p.map(q=>[q[0]+dx,q[1]+dy]);else sh.c=[sh.c[0]+dx,sh.c[1]+dy]}}
+function hitShapes(z,sx,sy,t){
+  for(let k=S.shapes.length-1;k>=0;k--){
+    const sh=S.shapes[k];
+    if(sh.t==='tri'){for(let i=0;i<3;i++){const q=sh.p[i];if(near(sx,sy,A.X(q[0]),A.Y(q[1]),t))return{k,fn:z=>{sh.p[i]=[z[0],z[1]]}}}}
+    else{
+      if(near(sx,sy,A.X(sh.c[0]+sh.r),A.Y(sh.c[1]),t))return{k,fn:z=>{sh.r=Math.max(0.01,Math.hypot(z[0]-sh.c[0],z[1]-sh.c[1]))}};
+      if(near(sx,sy,A.X(sh.c[0]),A.Y(sh.c[1]),t))return{k,fn:mover(sh,z)};
+    }
+  }
+  for(let k=S.shapes.length-1;k>=0;k--)if(inside(S.shapes[k],z))return{k,fn:mover(S.shapes[k],z)};
+  return null;
+}
+function rShapes(){
+  base(A);base(B);const a=A.ctx,b=B.ctx,P_=pal();
+  S.shapes.forEach((sh,k)=>{
+    const col=P_[k%P_.length],sel=k===S.sel,par=shapePar(sh);
+    a.lineWidth=b.lineWidth=sel?3:2;a.strokeStyle=b.strokeStyle=col;a.fillStyle=b.fillStyle=col+'2b';a.lineJoin=b.lineJoin='round';
+    a.beginPath();
+    if(sh.t==='tri'){sh.p.forEach((q,i)=>i?a.lineTo(A.X(q[0]),A.Y(q[1])):a.moveTo(A.X(q[0]),A.Y(q[1])));a.closePath()}
+    else a.arc(A.X(sh.c[0]),A.Y(sh.c[1]),sh.r*A.s,0,TAU);
+    if(S.fill)a.fill();a.stroke();
+    const segs=mapCurve(par,240,B);
+    if(S.fill&&segs.length===1&&segs[0].length>2){const sg=segs[0];b.beginPath();b.moveTo(sg[0][0],sg[0][1]);for(let i=1;i<sg.length;i++)b.lineTo(sg[i][0],sg[i][1]);b.closePath();b.fill()}
+    strokeSegs(b,segs);
+    if(S.arrows){
+      const t0=sh.t==='tri'?1/6:0.125,z1=par(t0),z2=par(t0+1e-3);
+      arrowTip(a,A.X(z1[0]),A.Y(z1[1]),A.X(z2[0])-A.X(z1[0]),A.Y(z2[1])-A.Y(z1[1]),11,col);
+      const w1=S.f(z1[0],z1[1]),w2=S.f(z2[0],z2[1]);
+      if(fin(w1)&&fin(w2))arrowTip(b,B.X(w1[0]),B.Y(w1[1]),B.X(w2[0])-B.X(w1[0]),B.Y(w2[1])-B.Y(w1[1]),11,col);
+    }
+    if(sh.t==='tri'){
+      const cx=(sh.p[0][0]+sh.p[1][0]+sh.p[2][0])/3,cy=(sh.p[0][1]+sh.p[1][1]+sh.p[2][1])/3;
+      const ws=sh.p.map(q=>S.f(q[0],q[1])),good=ws.filter(fin);
+      const wcx=good.reduce((s,w)=>s+B.X(w[0]),0)/(good.length||1),wcy=good.reduce((s,w)=>s+B.Y(w[1]),0)/(good.length||1);
+      sh.p.forEach((q,i)=>{
+        const X=A.X(q[0]),Y=A.Y(q[1]);knob(a,X,Y,col);label(a,'ABC'[i],X,Y,A.X(cx),A.Y(cy),col);
+        const w=ws[i];if(fin(w)){const U=B.X(w[0]),V=B.Y(w[1]);dot(b,U,V,4.5,col);label(b,'ABC'[i]+'′',U,V,wcx,wcy,col)}
+      });
+    }else{
+      const X=A.X(sh.c[0]),Y=A.Y(sh.c[1]);dot(a,X,Y,3.5,col);sq(a,X+sh.r*A.s,Y,col);
+      const w=S.f(sh.c[0],sh.c[1]);if(fin(w))dot(b,B.X(w[0]),B.Y(w[1]),3.5,col);
+    }
+  });
+}
+
+/* ---------- grids ---------- */
+function cartLines(){
+  const g=S.cart,N=g.n,L=[],R=ramps();
+  for(let k=0;k<=N;k++){const x=g.x0+(g.x1-g.x0)*k/N;L.push({kind:'v',k,col:rgbs(rampRGB(R.warm,k/N)),par:t=>[x,g.y0+(g.y1-g.y0)*t],dn:1})}
+  for(let k=0;k<=N;k++){const y=g.y0+(g.y1-g.y0)*k/N;L.push({kind:'h',k,col:rgbs(rampRGB(R.cool,k/N)),par:t=>[g.x0+(g.x1-g.x0)*t,y],dn:1})}
+  return L;
+}
+function polarLines(){
+  const p=S.polar,L=[],R=ramps(),a0=p.t0*PI/180,a1=p.t1*PI/180,full=Math.abs(p.t1-p.t0)>=359.999;
+  for(let k=0;k<=p.nc;k++){const r=p.r0+(p.r1-p.r0)*k/p.nc;if(r<1e-9)continue;L.push({kind:'c',k,col:rgbs(rampRGB(R.cool,k/p.nc)),par:t=>{const a=a0+(a1-a0)*t;return[r*Math.cos(a),r*Math.sin(a)]},n:240,dn:160})}
+  const cnt=full?p.nr:p.nr+1;
+  for(let k=0;k<cnt;k++){const a=a0+(a1-a0)*k/p.nr,deg=((a*180/PI)%360+360)%360;L.push({kind:'r',k,col:`hsl(${deg.toFixed(0)},72%,${DARK?62:42}%)`,par:t=>{const r=p.r0+(p.r1-p.r0)*t;return[r*Math.cos(a),r*Math.sin(a)]},dn:1})}
+  return L;
+}
+function drawLines(L){
+  const a=A.ctx,b=B.ctx,hl=S.hl;let H=null;
+  a.lineCap=b.lineCap='round';a.lineJoin=b.lineJoin='round';
+  const one=(l,lw)=>{a.strokeStyle=b.strokeStyle=l.col;a.lineWidth=b.lineWidth=lw;a.beginPath();domCurve(a,l.par,l.dn);a.stroke();strokeSegs(b,mapCurve(l.par,l.n||160,B))};
+  if(hl)a.globalAlpha=b.globalAlpha=0.45;
+  for(const l of L){if(hl&&hl.kind===l.kind&&hl.k===l.k){H=l;continue}one(l,1.5)}
+  a.globalAlpha=b.globalAlpha=1;
+  if(H)one(H,3.6);
+}
+function hitCart(z,sx,sy,t){
+  const g=S.cart;
+  for(const[kx,ky]of[['x0','y0'],['x1','y0'],['x1','y1'],['x0','y1']])if(near(sx,sy,A.X(g[kx]),A.Y(g[ky]),t))return{fn:z=>{g[kx]=r2(z[0]);g[ky]=r2(z[1])}};
+  if(near(sx,sy,A.X((g.x0+g.x1)/2),A.Y((g.y0+g.y1)/2),t+3)){let last=z;return{fn:z=>{const dx=z[0]-last[0],dy=z[1]-last[1];last=z;g.x0+=dx;g.x1+=dx;g.y0+=dy;g.y1+=dy}}}
+  return null;
+}
+function normCart(){
+  const g=S.cart;for(const k of['x0','x1','y0','y1'])g[k]=r2(g[k]);
+  if(g.x0>g.x1)[g.x0,g.x1]=[g.x1,g.x0];if(g.y0>g.y1)[g.y0,g.y1]=[g.y1,g.y0];
+  if(g.x1-g.x0<0.01)g.x1=g.x0+0.5;if(g.y1-g.y0<0.01)g.y1=g.y0+0.5;
+}
+function hlCart(z,sx,sy){
+  const g=S.cart,N=g.n;let best=null,bd=7;
+  const inX=z[0]>=Math.min(g.x0,g.x1)-0.02&&z[0]<=Math.max(g.x0,g.x1)+0.02,inY=z[1]>=Math.min(g.y0,g.y1)-0.02&&z[1]<=Math.max(g.y0,g.y1)+0.02;
+  if(inY)for(let k=0;k<=N;k++){const d=Math.abs(A.X(g.x0+(g.x1-g.x0)*k/N)-sx);if(d<bd){bd=d;best={kind:'v',k}}}
+  if(inX)for(let k=0;k<=N;k++){const d=Math.abs(A.Y(g.y0+(g.y1-g.y0)*k/N)-sy);if(d<bd){bd=d;best={kind:'h',k}}}
+  return best;
+}
+function cartDecor(){
+  const g=S.cart,a=A.ctx;a.save();a.setLineDash([5,4]);a.strokeStyle=COL.mute;a.lineWidth=1;
+  a.strokeRect(A.X(g.x0),A.Y(g.y1),(g.x1-g.x0)*A.s,(g.y1-g.y0)*A.s);a.restore();
+  for(const[x,y]of[[g.x0,g.y0],[g.x1,g.y0],[g.x1,g.y1],[g.x0,g.y1]])sq(a,A.X(x),A.Y(y),COL.ink);
+  const X=A.X((g.x0+g.x1)/2),Y=A.Y((g.y0+g.y1)/2);knob(a,X,Y,COL.ink,7);dot(a,X,Y,2,COL.ink);
+}
+function hitPolar(z,sx,sy,t){
+  const p=S.polar,m=(p.t0+p.t1)/2*PI/180,co=Math.cos(m),si=Math.sin(m);
+  if(near(sx,sy,A.X(p.r1*co),A.Y(p.r1*si),t))return{fn:z=>{p.r1=r2(Math.max(p.r0+0.05,Math.hypot(z[0],z[1])))}};
+  if(near(sx,sy,A.X(p.r0*co),A.Y(p.r0*si),t))return{fn:z=>{p.r0=r2(clamp(Math.hypot(z[0],z[1]),0,p.r1-0.05))}};
+  return null;
+}
+function hlPolar(z,sx,sy){
+  const p=S.polar;let best=null,bd=7;const r=Math.hypot(z[0],z[1]),phi=Math.atan2(z[1],z[0]);
+  const lo=Math.min(p.t0,p.t1),hi=Math.max(p.t0,p.t1);let th=phi*180/PI;th=((th-lo)%360+360)%360+lo;
+  if(th<=hi+0.5||hi-lo>=359.999)for(let k=0;k<=p.nc;k++){const rk=p.r0+(p.r1-p.r0)*k/p.nc;if(rk<1e-9)continue;const d=Math.abs(r-rk)*A.s;if(d<bd){bd=d;best={kind:'c',k}}}
+  if(r>=Math.min(p.r0,p.r1)-0.02&&r<=Math.max(p.r0,p.r1)+0.02){
+    const cnt=Math.abs(p.t1-p.t0)>=359.999?p.nr:p.nr+1;
+    for(let k=0;k<cnt;k++){const a=(p.t0+(p.t1-p.t0)*k/p.nr)*PI/180;let da=phi-a;da=Math.atan2(Math.sin(da),Math.cos(da));const d=Math.abs(da)*r*A.s;if(Math.abs(da)<PI/2&&d<bd){bd=d;best={kind:'r',k}}}
+  }
+  return best;
+}
+function polarDecor(){
+  const p=S.polar,a=A.ctx,m=(p.t0+p.t1)/2*PI/180;
+  sq(a,A.X(p.r1*Math.cos(m)),A.Y(p.r1*Math.sin(m)),COL.ink);
+  sq(a,A.X(p.r0*Math.cos(m)),A.Y(p.r0*Math.sin(m)),COL.mute);
+}
+function objs(){const v=S.view;if(v==='shapes')return S.shapes.map(shapePar);if(v==='cart')return cartLines().map(l=>l.par);if(v==='polar')return polarLines().map(l=>l.par);return[]}
+function fitB(){
+  const xs=[],ys=[];
+  for(const par of objs())for(let k=0;k<=120;k++){const z=par(k/120),w=S.f(z[0],z[1]);if(fin(w)){xs.push(w[0]);ys.push(w[1])}}
+  if(xs.length<4){B.set(0,0,2.5);return}
+  xs.sort((p,q)=>p-q);ys.sort((p,q)=>p-q);
+  const q=(a,t)=>a[clamp(Math.floor(t*a.length),0,a.length-1)];
+  let xl=q(xs,.01),xh=q(xs,.99),yl=q(ys,.01),yh=q(ys,.99);const m=Math.min(B.w,B.h);
+  if(xs[xs.length-1]-xs[0]<=1.6*(xh-xl)){xl=xs[0];xh=xs[xs.length-1]}
+  if(ys[ys.length-1]-ys[0]<=1.6*(yh-yl)){yl=ys[0];yh=ys[ys.length-1]}
+  const rx=Math.max(xh-xl,1e-3),ry=Math.max(yh-yl,1e-3);
+  B.set((xl+xh)/2,(yl+yh)/2,clamp(Math.max(rx*m/(1.72*B.w),ry*m/(1.72*B.h)),0.05,1e4));
+}
+
+/* ---------- field images (heat maps, backgrounds) ---------- */
+const FB={U:null,V:null,key:'',cv:document.createElement('canvas'),lo:0,hi:1,lim:1,h:1};
+function fieldImage(pl,mode,st,o){
+  const key=[S.expr,P.a,pl.cx,pl.cy,pl.half,pl.w,pl.h,mode,st,o.log,o.ri,o.mc,o.sp].join('|');
+  if(key===FB.key)return FB.cv;
+  FB.key=key;
+  const W=Math.max(1,Math.ceil(pl.w/st)),H=Math.max(1,Math.ceil(pl.h/st)),n=W*H,f=S.f;
+  if(!FB.U||FB.U.length<n){FB.U=new Float64Array(n);FB.V=new Float64Array(n)}
+  const U=FB.U,V=FB.V;
+  for(let j=0,k=0;j<H;j++){const y=pl.wy((j+.5)*st);for(let i=0;i<W;i++,k++){const w=f(pl.wx((i+.5)*st),y);U[k]=w[0];V[k]=w[1]}}
+  const cv=FB.cv;cv.width=W;cv.height=H;const cx=cv.getContext('2d'),img=cx.createImageData(W,H),d=img.data;
+  const stp=Math.max(1,Math.floor(n/6000)),smp=[],q=t=>smp.length?smp[clamp(Math.floor(t*smp.length),0,smp.length-1)]:0;
+  let lo=0,hi=1,lim=1;
+  if(mode==='mod'){for(let k=0;k<n;k+=stp){let m=Math.hypot(U[k],V[k]);if(o.log)m=Math.log10(m);if(Number.isFinite(m))smp.push(m)}smp.sort((a,b)=>a-b);if(o.log){lo=q(.02);hi=q(.98)}else{lo=0;hi=q(.95)}if(!(hi-lo>1e-9))hi=lo+1}
+  else if(mode==='re'||mode==='im'){const X=mode==='re'?U:V;for(let k=0;k<n;k+=stp){const m=Math.abs(X[k]);if(Number.isFinite(m))smp.push(m)}smp.sort((a,b)=>a-b);lim=q(.95)||1}
+  FB.lo=lo;FB.hi=hi;FB.lim=lim;
+  for(let k=0,p=0;k<n;k++,p+=4){
+    const u=U[k],v=V[k];
+    if(!(Number.isFinite(u)&&Number.isFinite(v))){d[p]=d[p+1]=d[p+2]=mode==='dom'?255:150;d[p+3]=255;continue}
+    if(mode==='phase'||mode==='enh'||mode==='dom'){
+      let h=Math.atan2(v,u)/TAU;if(h<0)h+=1;
+      if(mode==='phase')hsv(h,0.88,1,d,p);
+      else if(mode==='enh'){const lm=Math.log2(Math.hypot(u,v)),b1=Number.isFinite(lm)?0.66+0.34*(lm-Math.floor(lm)):1,ph=h*12,b2=0.8+0.2*(ph-Math.floor(ph));hsv(h,0.88,b1*b2,d,p)}
+      else hsl(h,1,Math.atan(Math.hypot(u,v))/(PI/2),d,p);
+    }else if(mode==='mod'){let m=Math.hypot(u,v);if(o.log)m=Math.log10(m);lut(VIR,Number.isFinite(m)?(m-lo)/(hi-lo):(m<0?0:1),d,p)}
+    else lut(DIV,0.5+0.5*(mode==='re'?u:v)/lim,d,p);
+  }
+  if(o.ri||o.mc){
+    let h=1;
+    if(o.ri){
+      if(o.sp==='auto'){const s2=[];for(let k=0;k<n;k+=stp){const m=Math.max(Math.abs(U[k]),Math.abs(V[k]));if(Number.isFinite(m))s2.push(m)}s2.sort((a,b)=>a-b);h=nice((s2[Math.floor(s2.length*0.85)]||1)/4)}
+      else h=+o.sp;
+    }
+    FB.h=h;
+    for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){
+      const k=j*W+i,p=4*k;
+      if(o.ri){
+        const a=Math.floor(U[k]/h);
+        if((a!==Math.floor(U[k+1]/h)||a!==Math.floor(U[k+W]/h))&&Math.abs(U[k])<1e5){d[p]*=0.22;d[p+1]*=0.22;d[p+2]*=0.22}
+        const b=Math.floor(V[k]/h);
+        if((b!==Math.floor(V[k+1]/h)||b!==Math.floor(V[k+W]/h))&&Math.abs(V[k])<1e5){d[p]+=(255-d[p])*0.8;d[p+1]+=(255-d[p+1])*0.8;d[p+2]+=(255-d[p+2])*0.8}
+      }
+      if(o.mc){
+        const m0=Math.floor(Math.log2(Math.hypot(U[k],V[k])));
+        if(Number.isFinite(m0)&&Math.abs(m0)<40&&(m0!==Math.floor(Math.log2(Math.hypot(U[k+1],V[k+1])))||m0!==Math.floor(Math.log2(Math.hypot(U[k+W],V[k+W]))))){d[p]*=0.4;d[p+1]*=0.4;d[p+2]*=0.4}
+      }
+    }
+  }
+  cx.putImageData(img,0,0);return cv;
+}
+function legend(cv,kind,labs){
+  const w=cv.clientWidth||260,h=64,dp=window.devicePixelRatio||1;
+  cv.width=Math.round(w*dp);cv.height=Math.round(h*dp);
+  const c=cv.getContext('2d');c.setTransform(dp,0,0,dp,0,0);c.clearRect(0,0,w,h);
+  const bx=1,bw=w-2,by=4,bh=18,t4=[0,0,0,0];
+  for(let x=0;x<bw;x++){
+    const t=x/(bw-1);
+    if(kind==='phase'){let hh=t-0.5;if(hh<0)hh+=1;hsv(hh,0.88,1,t4,0)}
+    else if(kind==='mod')lut(VIR,t,t4,0);
+    else if(kind==='div')lut(DIV,t,t4,0);
+    else{const r=rampRGB(VRr,t);t4[0]=r[0];t4[1]=r[1];t4[2]=r[2]}
+    c.fillStyle=rgbs(t4);c.fillRect(bx+x,by,1.5,bh);
+  }
+  c.strokeStyle=COL.line;c.lineWidth=1;c.strokeRect(bx+.5,by+.5,bw-1,bh-1);
+  c.fillStyle=COL.ink;c.font=F13;c.textBaseline='top';
+  labs.forEach(([t,u])=>{c.textAlign=u<0.01?'left':u>0.99?'right':'center';c.fillText(t,bx+u*bw,by+bh+6)});
+}
+const PHL=[['−π',0],['−π/2',.25],['0',.5],['π/2',.75],['π',1]];
+
+/* ---------- vector fields ---------- */
+const PS={list:[],raf:0};
+function clearP(){const c=cP.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cP.width,cP.height);PS.list=[]}
+function field(x,y,polya){const w=S.f(x,y);return polya?[w[0],-w[1]]:w}
+function contourInt(polya){
+  const{c,r}=S.vec,M=1024;let sr=0,si=0;
+  for(let k=0;k<M;k++){
+    const th=TAU*k/M,co=Math.cos(th),sn=Math.sin(th),w=S.f(c[0]+r*co,c[1]+r*sn),g=polya?w:[w[0],-w[1]],dx=-r*sn,dy=r*co;
+    sr+=g[0]*dx-g[1]*dy;si+=g[0]*dy+g[1]*dx;
+  }
+  return[sr*TAU/M,si*TAU/M];
+}
+function hitCont(z,sx,sy,t){
+  const v=S.vec;if(!v.cont)return null;
+  const X=A.X(v.c[0]),Y=A.Y(v.c[1]),R=v.r*A.s,d=Math.hypot(sx-X,sy-Y);
+  if(d<t){let last=z;return{fn:z=>{v.c=[v.c[0]+z[0]-last[0],v.c[1]+z[1]-last[1]];last=z}}}
+  if(Math.abs(d-R)<t)return{fn:z=>{v.r=Math.max(0.02,Math.hypot(z[0]-v.c[0],z[1]-v.c[1]))}};
+  return null;
+}
+function rVec(){
+  const polya=S.view==='polya',v=S.vec,a=A.begin();
+  if(v.bg!=='none'){const st=S.interacting?3:2,img=fieldImage(A,v.bg,st,{log:true});a.save();a.globalAlpha=DARK?0.5:0.4;a.imageSmoothingEnabled=true;a.drawImage(img,0,0,img.width*st,img.height*st);a.restore()}
+  A.axes(v.bg!=='none');
+  const sp=v.sp,step=sp/A.s,i0=Math.ceil(A.wx(0)/step),i1=Math.floor(A.wx(A.w)/step),j0=Math.ceil(A.wy(A.h)/step),j1=Math.floor(A.wy(0)/step);
+  const pts=[];
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=i*step,y=j*step,w=field(x,y,polya);pts.push([A.X(x),A.Y(y),w[0],w[1],Math.hypot(w[0],w[1])])}
+  const ms=pts.map(p=>p[4]).filter(m=>m>0&&Number.isFinite(m)).sort((p,q)=>p-q),q=t=>ms.length?ms[clamp(Math.floor(t*ms.length),0,ms.length-1)]:1;
+  let lo=Math.log10(q(.05)),hi=Math.log10(q(.95));if(!(hi-lo>1e-6)){lo-=0.5;hi+=0.5}
+  const k=0.9*sp/(q(.9)||1);
+  a.lineWidth=1.7;a.lineCap='round';
+  for(const[X,Y,vx,vy,m]of pts){
+    if(!Number.isFinite(m))continue;
+    const col=rgbs(rampRGB(VRr,(Math.log10(m)-lo)/(hi-lo)));
+    if(m<1e-12){dot(a,X,Y,2.5,col);continue}
+    const L=v.mode==='unit'?0.78*sp:Math.min(m*k,1.6*sp);
+    if(L<2){dot(a,X,Y,1.8,col);continue}
+    const ux=vx/m,uy=-vy/m,hs=Math.min(7.5,0.3*L+2.5),tx=X+ux*L/2,ty=Y+uy*L/2;
+    a.strokeStyle=col;a.beginPath();a.moveTo(X-ux*L/2,Y-uy*L/2);a.lineTo(tx-ux*hs*0.8,ty-uy*hs*0.8);a.stroke();
+    arrowTip(a,tx,ty,ux,uy,hs,col);
+  }
+  legend($('vleg'),'vec',[['|f| ≈ '+fmt(Math.pow(10,lo)),0],['|f| ≈ '+fmt(Math.pow(10,hi)),1]]);
+  if(v.cont){
+    const X=A.X(v.c[0]),Y=A.Y(v.c[1]),R=v.r*A.s;
+    a.save();a.lineWidth=5;a.strokeStyle=COL.cv;a.beginPath();a.arc(X,Y,R,0,TAU);a.stroke();a.lineWidth=2.2;a.strokeStyle=COL.ink;a.stroke();
+    for(const th of[PI/4,5*PI/4])arrowTip(a,X+R*Math.cos(th),Y-R*Math.sin(th),-Math.sin(th),-Math.cos(th),11,COL.ink);
+    knob(a,X,Y,COL.ink);sq(a,X+R,Y,COL.ink);a.restore();
+    const I=contourInt(polya),bad=!fin(I),c=`centre ${fmtC(v.c)}, radius ${fmt(v.r)}, anticlockwise`;
+    $('vint').innerHTML=bad?`The circle passes through a singularity, so the integral is undefined.<small>${c}</small>`:
+      polya?`∮ f(z) dz = <b>${fmtC(I)}</b><br>circulation = Re = ${fmt(I[0])}<br>flux = Im = ${fmt(I[1])}<br>(1/2πi) ∮ f dz = ${fmtC([I[1]/TAU,-I[0]/TAU])}<small>${c}. For meromorphic f the last value is the sum of residues inside.</small>`:
+      `circulation ∮ F·T ds = <b>${fmt(I[0])}</b><br>flux ∮ F·N ds = <b>${fmt(I[1])}</b><small>F = (Re f, Im f); ${c}. These equal Re and Im of ∮ conj f(z) dz.</small>`;
+  }
+  $('vint').hidden=!v.cont;
+}
+function partLoop(){
+  PS.raf=0;
+  if(!(S.vec.parts&&(S.view==='vec'||S.view==='polya'))){clearP();return}
+  const c=cP.getContext('2d'),polya=S.view==='polya';c.setTransform(A.d,0,0,A.d,0,0);
+  c.globalCompositeOperation='destination-out';c.fillStyle='rgba(0,0,0,0.08)';c.fillRect(0,0,A.w,A.h);c.globalCompositeOperation='source-over';
+  const target=Math.round(A.w*A.h/700),spawn=p=>{p.x=A.wx(Math.random()*A.w);p.y=A.wy(Math.random()*A.h);p.age=0;p.max=40+Math.random()*160;return p};
+  while(PS.list.length<target)PS.list.push(spawn({}));PS.list.length=Math.min(PS.list.length,target);
+  const dir=(x,y)=>{const w=field(x,y,polya),m=Math.hypot(w[0],w[1]);return Number.isFinite(m)&&m>1e-12?[w[0]/m,w[1]/m,m/(1+m)]:null};
+  c.strokeStyle=COL.ink;c.globalAlpha=0.7;c.lineWidth=1.3;c.lineCap='round';c.beginPath();
+  for(const p of PS.list){
+    const d1=dir(p.x,p.y);if(!d1){spawn(p);continue}
+    const st=(0.5+2.6*d1[2])/A.s,d2=dir(p.x+d1[0]*st/2,p.y+d1[1]*st/2);if(!d2){spawn(p);continue}
+    const X0=A.X(p.x),Y0=A.Y(p.y);p.x+=d2[0]*st;p.y+=d2[1]*st;p.age++;
+    const X1=A.X(p.x),Y1=A.Y(p.y);c.moveTo(X0,Y0);c.lineTo(X1,Y1);
+    if(p.age>p.max||X1<0||X1>A.w||Y1<0||Y1>A.h)spawn(p);
+  }
+  c.stroke();c.globalAlpha=1;
+  PS.raf=requestAnimationFrame(partLoop);
+}
+function partCheck(){if(S.vec.parts&&(S.view==='vec'||S.view==='polya')){if(!PS.raf)PS.raf=requestAnimationFrame(partLoop)}else{if(PS.raf){cancelAnimationFrame(PS.raf);PS.raf=0}clearP()}}
+
+/* ---------- heat map ---------- */
+const HNOTE={
+  enh:'Hue shows arg f(z), with red at 0 and then yellow, green, cyan, blue, magenta as the argument grows. Brightness steps mark each doubling of |f| and each multiple of π/6 in arg f. Anticlockwise round a zero of order n the colours run red → yellow → green n times; round a pole they run the other way.',
+  phase:'Hue shows arg f(z), with red at 0. Anticlockwise round a zero of order n the colours run red → yellow → green → blue n times; round a pole they run the other way.',
+  dom:'Hue shows arg f(z) and lightness shows |f(z)|: black at zeros, full colour where |f| = 1, white near poles.',
+  mod:'Colour shows |f(z)|. With log scale on, equal colour steps mean equal ratios. For holomorphic f, |f| has no local maximum (maximum modulus principle).',
+  re:'Blue is negative, red positive, white 0. For holomorphic f, Re f is harmonic, so it has no local maximum or minimum.',
+  im:'Blue is negative, red positive, white 0. For holomorphic f, its level curves cross those of Re f at right angles wherever f′(z) ≠ 0.'};
+function rHeat(){
+  const h=S.heat,a=A.begin(),st=S.interacting?3:1,img=fieldImage(A,h.mode,st,{log:h.log,ri:h.ri,mc:h.mc,sp:h.sp});
+  a.imageSmoothingEnabled=st>1;a.drawImage(img,0,0,img.width*st,img.height*st);A.axes(true);
+  const m=h.mode;let kind='phase',labs=PHL,cap='Colour: arg f(z)';
+  if(m==='dom')cap='Hue: arg f(z). Dark: |f| small, light: |f| large.';
+  if(m==='mod'){kind='mod';cap='Colour: |f(z)|'+(h.log?', log scale':'');labs=h.log?[[fmt(Math.pow(10,FB.lo)),0],[fmt(Math.pow(10,(FB.lo+FB.hi)/2)),.5],[fmt(Math.pow(10,FB.hi))+'+',1]]:[['0',0],[fmt(FB.hi/2),.5],[fmt(FB.hi)+'+',1]]}
+  if(m==='re'||m==='im'){kind='div';cap='Colour: '+(m==='re'?'Re':'Im')+' f(z)';labs=[['−'+fmt(FB.lim),0],['0',.5],[fmt(FB.lim),1]]}
+  if(h.ri)cap+=`. Level curves every ${fmt(FB.h)}: Re f dark, Im f light.`;
+  $('hlc').textContent=cap;legend($('hleg'),kind,labs);
+  $('hnote').textContent=HNOTE[m];$('hlogw').hidden=m!=='mod';
+}
+
+/* ---------- modular surface ---------- */
+const c3=$('c3'),x3=c3.getContext('2d');let W3=1,H3=1,D3=1,M3=null,dirty3=true;
+function resize3(){const r=c3.getBoundingClientRect();D3=window.devicePixelRatio||1;W3=Math.max(1,r.width);H3=Math.max(1,r.height);c3.width=Math.round(W3*D3);c3.height=Math.round(H3*D3)}
+function build3(){
+  const s=S.surf,N=s.N|0,n1=N+1,nv=n1*n1,R=s.R,f=S.f;
+  const VX=new Float32Array(nv),VY=new Float32Array(nv),VZ=new Float32Array(nv),CR=new Float32Array(nv),CI=new Float32Array(nv);
+  const capH=s.log?Math.log1p(s.cap):s.cap,top=0.9*s.vs;
+  for(let j=0,k=0;j<=N;j++){const y=s.cy-R+2*R*j/N;for(let i=0;i<=N;i++,k++){
+    const x=s.cx-R+2*R*i/N,w=f(x,y),m=Math.hypot(w[0],w[1]);let h=s.log?Math.log1p(m):m;if(!(h<=capH))h=capH;
+    VX[k]=2*i/N-1;VY[k]=2*j/N-1;VZ[k]=h/capH*top;if(m>0&&Number.isFinite(m)){CR[k]=w[0]/m;CI[k]=w[1]/m}
+  }}
+  const QC=new Array(N*N),L=[-0.42,-0.58,0.7],ln=Math.hypot(L[0],L[1],L[2]),t4=[0,0,0,0];
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    const a=j*n1+i,b=a+1,c=a+n1+1,d=a+n1;
+    const d1x=VX[c]-VX[a],d1y=VY[c]-VY[a],d1z=VZ[c]-VZ[a],d2x=VX[d]-VX[b],d2y=VY[d]-VY[b],d2z=VZ[d]-VZ[b];
+    let nx=d1y*d2z-d1z*d2y,ny=d1z*d2x-d1x*d2z,nz=d1x*d2y-d1y*d2x;const nl=Math.hypot(nx,ny,nz)||1;if(nz<0){nx=-nx;ny=-ny;nz=-nz}
+    const sh=0.36+0.64*Math.max(0,(nx*L[0]+ny*L[1]+nz*L[2])/(nl*ln));
+    if(s.col==='phase'){let h=Math.atan2(CI[a]+CI[b]+CI[c]+CI[d],CR[a]+CR[b]+CR[c]+CR[d])/TAU;if(h<0)h+=1;hsv(h,0.8,1,t4,0)}
+    else lut(VIR,(VZ[a]+VZ[b]+VZ[c]+VZ[d])/(4*top),t4,0);
+    QC[j*N+i]=`rgb(${t4[0]*sh|0},${t4[1]*sh|0},${t4[2]*sh|0})`;
+  }
+  M3={N,VX,VY,VZ,QC};dirty3=false;
+}
+function draw3(){
+  if(dirty3)build3();
+  const c=x3,s=S.surf,M=M3,N=M.N,n1=N+1,nv=n1*n1;
+  c.setTransform(D3,0,0,D3,0,0);c.globalAlpha=1;c.setLineDash([]);c.fillStyle=COL.cv;c.fillRect(0,0,W3,H3);
+  const ca=Math.cos(s.az),sa=Math.sin(s.az),ce=Math.cos(s.el),se=Math.sin(s.el),top=0.9*s.vs,zm=top/2,sc=Math.min(W3,H3)*0.33*s.zoom,DD=5,ox=W3/2,oy=H3/2+0.03*H3;
+  const P3=(x,y,z)=>{const xr=x*ca-y*sa,yr=x*sa+y*ca,zz=z-zm,v=yr*se+zz*ce,d=-yr*ce+zz*se,k=DD/(DD-d);return[ox+xr*k*sc,oy-v*k*sc,d]};
+  const seg=(p,q)=>{c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1])};
+  const st=nice(2*s.R/5),dg=Math.max(0,-Math.floor(Math.log10(st)+1e-9)),tx=[],ty=[];
+  for(let k=Math.ceil((s.cx-s.R)/st-1e-9);k*st<=s.cx+s.R+1e-9;k++)tx.push([(k*st-s.cx)/s.R,k*st]);
+  for(let k=Math.ceil((s.cy-s.R)/st-1e-9);k*st<=s.cy+s.R+1e-9;k++)ty.push([(k*st-s.cy)/s.R,k*st]);
+  c.lineWidth=1;c.strokeStyle=COL.grid;c.beginPath();
+  for(const[X]of tx)seg(P3(X,-1,0),P3(X,1,0));for(const[Y]of ty)seg(P3(-1,Y,0),P3(1,Y,0));c.stroke();
+  c.strokeStyle=COL.axis;c.beginPath();const cn=[P3(-1,-1,0),P3(1,-1,0),P3(1,1,0),P3(-1,1,0)];c.moveTo(cn[0][0],cn[0][1]);for(let i=1;i<4;i++)c.lineTo(cn[i][0],cn[i][1]);c.closePath();c.stroke();
+  const ax0=-s.cx/s.R,ay0=-s.cy/s.R;c.lineWidth=1.6;c.beginPath();if(Math.abs(ay0)<=1)seg(P3(-1,ay0,0),P3(1,ay0,0));if(Math.abs(ax0)<=1)seg(P3(ax0,-1,0),P3(ax0,1,0));c.stroke();
+  const yE=P3(0,1,0)[2]>P3(0,-1,0)[2]?1:-1,xE=P3(1,0,0)[2]>P3(-1,0,0)[2]?1:-1;
+  c.font=F13;c.fillStyle=COL.mute;c.textAlign='center';c.textBaseline='middle';
+  for(const[X,v]of tx){const p=P3(X,yE*1.12,0);c.fillText(lbl(v,dg),p[0],p[1])}
+  for(const[Y,v]of ty){const p=P3(xE*1.15,Y,0);c.fillText(lblI(v,dg),p[0],p[1])}
+  c.font=F14B;c.fillStyle=COL.ink;let p=P3(0,yE*1.3,0);c.fillText('Re z',p[0],p[1]);p=P3(xE*1.36,0,0);c.fillText('Im z',p[0],p[1]);
+  let bc=[-1,-1],bd=Infinity;for(const q of[[-1,-1],[1,-1],[1,1],[-1,1]]){const d=P3(q[0],q[1],0)[2];if(d<bd){bd=d;bc=q}}
+  const b0=P3(bc[0],bc[1],0),b1=P3(bc[0],bc[1],top);c.strokeStyle=COL.axis;c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();seg(b0,b1);c.stroke();c.setLineDash([]);
+  c.font=F13;c.fillStyle=COL.mute;c.textAlign='left';c.fillText('|f| = '+fmt(s.cap),b1[0]+7,b1[1]);
+  if(!M.PX||M.PX.length!==nv){M.PX=new Float32Array(nv);M.PY=new Float32Array(nv);M.PD=new Float32Array(nv)}
+  const PX=M.PX,PY=M.PY,PD=M.PD;
+  for(let k=0;k<nv;k++){const x=M.VX[k],y=M.VY[k],xr=x*ca-y*sa,yr=x*sa+y*ca,zz=M.VZ[k]-zm,v=yr*se+zz*ce,d=-yr*ce+zz*se,kk=DD/(DD-d);PX[k]=ox+xr*kk*sc;PY[k]=oy-v*kk*sc;PD[k]=d}
+  const nq=N*N;if(!M.ord||M.ord.length!==nq){M.ord=new Uint32Array(nq);M.qd=new Float32Array(nq)}
+  const ord=M.ord,qd=M.qd;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=j*N+i,a=j*n1+i;qd[q]=PD[a]+PD[a+1]+PD[a+n1]+PD[a+n1+1];ord[q]=q}
+  ord.sort((p,q)=>qd[p]-qd[q]);
+  const km=Math.max(1,Math.round(N/18)),mesh=DARK?'rgba(0,0,0,.55)':'rgba(0,0,0,.35)';c.lineJoin='round';
+  for(let o=0;o<nq;o++){
+    const q=ord[o],j=(q/N)|0,i=q-j*N,a=j*n1+i,b=a+1,cc=a+n1+1,d=a+n1,col=M.QC[q];
+    c.beginPath();c.moveTo(PX[a],PY[a]);c.lineTo(PX[b],PY[b]);c.lineTo(PX[cc],PY[cc]);c.lineTo(PX[d],PY[d]);c.closePath();
+    c.fillStyle=col;c.fill();c.strokeStyle=col;c.lineWidth=0.8;c.stroke();
+    if(s.mesh){
+      c.beginPath();
+      if(i%km===0){c.moveTo(PX[a],PY[a]);c.lineTo(PX[d],PY[d])}
+      if(j%km===0){c.moveTo(PX[a],PY[a]);c.lineTo(PX[b],PY[b])}
+      if(i===N-1){c.moveTo(PX[b],PY[b]);c.lineTo(PX[cc],PY[cc])}
+      if(j===N-1){c.moveTo(PX[d],PY[d]);c.lineTo(PX[cc],PY[cc])}
+      c.strokeStyle=mesh;c.lineWidth=0.7;c.stroke();
+    }
+  }
+  $('cap3').textContent=`|f(z)| over Re z, Im z ∈ ${s.cx?fmt(s.cx)+' ± ':'±'}${fmt(s.R)}${s.cy?', '+fmt(s.cy)+' ± '+fmt(s.R):''}`;
+}
+{
+  const pts=new Map();let rot=null,pin=null;
+  c3.addEventListener('pointerdown',e=>{try{c3.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pts.size===1){rot={x:e.clientX,y:e.clientY,az:S.surf.az,el:S.surf.el};c3.style.cursor='grabbing'}
+    else if(pts.size===2){rot=null;const[a,b]=[...pts.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z:S.surf.zoom}}});
+  c3.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pin&&pts.size===2){const[a,b]=[...pts.values()];S.surf.zoom=clamp(pin.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pin.d,0.3,6);req()}
+    else if(rot){S.surf.az=rot.az+(e.clientX-rot.x)*0.008;S.surf.el=clamp(rot.el+(e.clientY-rot.y)*0.006,0.05,1.55);req()}});
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pin=null;if(!pts.size){rot=null;c3.style.cursor='grab';save()}};
+  c3.addEventListener('pointerup',up);c3.addEventListener('pointercancel',up);
+  c3.addEventListener('wheel',e=>{e.preventDefault();S.surf.zoom=clamp(S.surf.zoom*Math.exp(-e.deltaY*(e.deltaMode?0.05:0.0015)),0.3,6);req();save()},{passive:false});
+  c3.addEventListener('dblclick',()=>resetCam());
+  c3.style.cursor='grab';
+}
+function resetCam(){Object.assign(S.surf,{az:DEF.surf.az,el:DEF.surf.el,zoom:1});req();save()}
+
+/* ---------- view hooks ---------- */
+function hov(z){S.hover=z;showRO(z);return TR.includes(S.view)}
+const HOOKS={
+  shapes:{down:(z,sx,sy,e)=>{const h=hitShapes(z,sx,sy,tolOf(e));S.sel=h?h.k:-1;return h&&h.fn},cursor:(z,sx,sy)=>hitShapes(z,sx,sy,10)&&'move',hover:z=>hov(z),up:save},
+  cart:{down:(z,sx,sy,e)=>{const h=hitCart(z,sx,sy,tolOf(e));return h&&h.fn},cursor:(z,sx,sy)=>hitCart(z,sx,sy,10)&&'move',hover:(z,sx,sy)=>{S.hl=z?hlCart(z,sx,sy):null;return hov(z)},up:()=>{normCart();syncAll();save()}},
+  polar:{down:(z,sx,sy,e)=>{const h=hitPolar(z,sx,sy,tolOf(e));return h&&h.fn},cursor:(z,sx,sy)=>hitPolar(z,sx,sy,10)&&'move',hover:(z,sx,sy)=>{S.hl=z?hlPolar(z,sx,sy):null;return hov(z)},up:()=>{syncAll();save()}},
+  vec:{down:(z,sx,sy,e)=>{const h=hitCont(z,sx,sy,tolOf(e));return h&&h.fn},cursor:(z,sx,sy)=>hitCont(z,sx,sy,10)&&'move',hover:z=>hov(z),up:save,view:()=>{clearP()}},
+  heat:{hover:z=>hov(z),up:save}
+};
+HOOKS.polya=HOOKS.vec;
+B.hooks={hover:w=>{const had=!!S.hover;S.hover=null;showRO(null,w?`w = ${fmtC(w)}`:'');if(!w)ro.hidden=true;return had}};
+
+/* ---------- render & views ---------- */
+function render(){
+  const v=S.view;
+  if(v==='shapes'){rShapes();drawProbe()}
+  else if(v==='cart'){base(A);base(B);drawLines(cartLines());cartDecor();drawProbe()}
+  else if(v==='polar'){base(A);base(B);drawLines(polarLines());polarDecor();drawProbe()}
+  else if(v==='vec'||v==='polya')rVec();
+  else if(v==='heat')rHeat();
+  else draw3();
+}
+function resizeAll(){A.resize();B.resize();resize3();cP.width=A.cv.width;cP.height=A.cv.height;PS.list=[];FB.key=''}
+const tabs=[...document.querySelectorAll('[data-tab]')];
+function setView(v){
+  if(!VIEWS.some(x=>x[0]===v))v='shapes';
+  S.view=v;for(const b of tabs)b.setAttribute('aria-selected',String(b.dataset.tab===v));
+  const two=TR.includes(v),three=v==='surf';
+  stage.className=three?'three':two?'two':'one';
+  $('paneA').hidden=three;$('paneB').hidden=!two;$('pane3').hidden=!three;cP.hidden=!(v==='vec'||v==='polya');
+  document.querySelectorAll('aside [data-v]').forEach(el=>{el.hidden=!el.dataset.v.split(' ').includes(v)});
+  $('capA').textContent=two?'z-plane':v==='vec'?'Vector field z ↦ f(z)':v==='polya'?'Pólya field z ↦ conj f(z)':'z-plane, coloured by f(z)';
+  S.hl=null;S.hover=null;ro.hidden=true;A.hooks=HOOKS[v]||{};
+  resizeAll();if(two)fitB();
+  const h='#'+VIEWS.find(x=>x[0]===v)[1];if(location.hash!==h)location.hash=h;
+  partCheck();req();save();
+}
+window.addEventListener('hashchange',()=>{const m=VIEWS.find(x=>'#'+x[1]===location.hash);if(m&&m[0]!==S.view)setView(m[0])});
+tabs.forEach(b=>b.addEventListener('click',()=>setView(b.dataset.tab)));
+
+/* ---------- function input ---------- */
+const exprEl=$('expr'),msg=$('msg');
+function setExpr(src){
+  try{
+    const tree=parse(src),f=compile(tree);let used=false;
+    (function walk(n){if(n[0]==='id'&&n[1]==='a')used=true;for(const c of n.slice(1))if(Array.isArray(c))walk(c)})(tree);
+    f(0.3,0.2);
+    S.f=(x,y)=>{try{return f(x,y)}catch(e){return[NaN,NaN]}};S.expr=src;S.usesA=used;
+    msg.hidden=true;exprEl.classList.remove('bad');$('pa').hidden=!used;
+    dirty3=true;FB.key='';if(TR.includes(S.view))fitB();save();req();return true;
+  }catch(e){msg.textContent=e.message+'. The plots still show the last valid formula.';msg.hidden=false;exprEl.classList.add('bad');return false}
+}
+let et=0;exprEl.addEventListener('input',()=>{clearTimeout(et);et=setTimeout(()=>setExpr(exprEl.value.trim()),300)});
+$('fnf').addEventListener('submit',e=>{e.preventDefault();clearTimeout(et);setExpr(exprEl.value.trim())});
+const PRESETS=[['','Examples…'],['z^2','z²'],['z^3','z³'],['1/z','1/z'],['exp(z)','exp z'],['log(z)','log z (principal branch)'],['sqrt(z)','√z (principal branch)'],['sin(z)','sin z'],['cos(z)','cos z'],['tan(z)','tan z'],['(z-1)/(z+1)','Möbius (z − 1)/(z + 1)'],['(z-i)/(z+i)','Cayley (z − i)/(z + i)'],['(z-a)/(1-a z)','Disc automorphism (z − a)/(1 − az)'],['z+1/z','Joukowski z + 1/z'],['z^3-1','z³ − 1'],['(z^2-1)(z-2-i)^2/(z^2+2+2i)','Rational: zeros ±1, 2+i (double); 2 poles'],['exp(1/z)','exp(1/z): essential singularity'],['gamma(z)','Gamma function Γ(z)'],['z^a','z^a with parameter a'],['conj(z)','conj z (not holomorphic)'],['x^2 + i y','x² + iy (not holomorphic)']];
+const pre=$('preset');pre.innerHTML=PRESETS.map(([v,t])=>`<option value="${v.replace(/"/g,'&quot;')}">${t}</option>`).join('');
+pre.addEventListener('change',()=>{if(!pre.value)return;exprEl.value=pre.value;setExpr(pre.value);pre.value=''});
+const aval=$('aval'),aout=$('aout');
+aval.addEventListener('input',()=>{P.a=+aval.value;aout.textContent=P.a.toFixed(2);dirty3=true;FB.key='';req();save()});
+
+/* ---------- controls ---------- */
+function rng(id,obj,key,fm,after){const el=$(id),out=el.parentElement.querySelector('output'),show=()=>{el.value=obj()[key];out.textContent=fm?fm(obj()[key]):obj()[key]};show();el.addEventListener('input',()=>{obj()[key]=+el.value;show();after&&after();req();save()});SYNC.push(show)}
+function chk(id,obj,key,after){const el=$(id);const show=()=>{el.checked=!!obj()[key]};show();el.addEventListener('change',()=>{obj()[key]=el.checked;after&&after();req();save()});SYNC.push(show)}
+function sel(id,obj,key,after){const el=$(id);const show=()=>{el.value=obj()[key]};show();el.addEventListener('change',()=>{obj()[key]=el.value;after&&after();req();save()});SYNC.push(show)}
+function num(id,obj,key,after){const el=$(id);const show=()=>{if(document.activeElement!==el)el.value=r2(obj()[key])};show();el.addEventListener('change',()=>{const v=parseFloat(el.value);if(Number.isFinite(v)){obj()[key]=v;after&&after();req();save()}show()});SYNC.push(show)}
+const oS=()=>S,oC=()=>S.cart,oP=()=>S.polar,oV=()=>S.vec,o3=()=>S.surf,oH=()=>S.heat;
+chk('fillS',oS,'fill');chk('arrS',oS,'arrows');
+$('addT').onclick=()=>{const c=[A.cx,A.cy],r=A.half*0.3;S.shapes.push({t:'tri',p:[0,1,2].map(k=>[c[0]+r*Math.cos(PI/2+k*TAU/3),c[1]+r*Math.sin(PI/2+k*TAU/3)])});S.sel=S.shapes.length-1;req();save()};
+$('addC').onclick=()=>{S.shapes.push({t:'circ',c:[A.cx,A.cy],r:A.half*0.2});S.sel=S.shapes.length-1;req();save()};
+$('delS').onclick=()=>{if(S.sel>=0)S.shapes.splice(S.sel,1);else S.shapes.pop();S.sel=-1;req();save()};
+$('resS').onclick=()=>{S.shapes=defShapes();S.sel=-1;fitB();req();save()};
+$('fit').onclick=()=>{fitB();req()};
+$('rstv').onclick=()=>{A.set(0,0,2.5);fitB();req()};
+const cfix=()=>{if(S.cart.x1===S.cart.x0)S.cart.x1+=0.5;if(S.cart.y1===S.cart.y0)S.cart.y1+=0.5};
+num('cx0',oC,'x0',cfix);num('cx1',oC,'x1',cfix);num('cy0',oC,'y0',cfix);num('cy1',oC,'y1',cfix);rng('cn',oC,'n');
+const CPRE={sq:[-2,2,-2,2],hs:[-2,1,0,6.28],vs:[-1.57,1.57,-1.5,1.5],uh:[-3,3,0,3]};
+document.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{const[x0,x1,y0,y1]=CPRE[b.dataset.cr];Object.assign(S.cart,{x0,x1,y0,y1});const m=Math.max(x1-x0,y1-y0)/2*1.15;A.set((x0+x1)/2,(y0+y1)/2,m);syncAll();fitB();req();save()});
+const pfix=()=>{const p=S.polar;p.r0=Math.max(0,p.r0);if(p.r1<=p.r0)p.r1=p.r0+0.5};
+num('pr0',oP,'r0',pfix);num('pr1',oP,'r1',pfix);num('pt0',oP,'t0');num('pt1',oP,'t1');rng('pnc',oP,'nc');rng('pnr',oP,'nr');
+const PPRE={disc:[0,2,0,360,8,24],unit:[0,1,0,360,8,24],quad:[0,2,0,90,8,9],ann:[0.5,2,0,360,6,24]};
+document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{const[r0,r1,t0,t1,nc,nr]=PPRE[b.dataset.pr];Object.assign(S.polar,{r0,r1,t0,t1,nc,nr});A.set(0,0,Math.max(1.3,r1*1.25));syncAll();fitB();req();save()});
+sel('vm',oV,'mode');rng('vsp',oV,'sp',v=>v+' px');sel('vbg',oV,'bg',()=>{FB.key=''});chk('vpart',oV,'parts',partCheck);chk('vcont',oV,'cont');
+const d3=()=>{dirty3=true};
+sel('sh',()=>({v:S.surf.log?'log':'lin'}),'v');$('sh').onchange=e=>{S.surf.log=e.target.value==='log';d3();req();save()};
+sel('sc',o3,'col',d3);rng('scap',o3,'cap',v=>fmt(v),d3);rng('svs',o3,'vs',v=>(+v).toFixed(2),d3);rng('sR',o3,'R',v=>fmt(v),d3);
+num('scx',o3,'cx',d3);num('scy',o3,'cy',d3);rng('sN',o3,'N',v=>v+' × '+v,d3);chk('smesh',o3,'mesh');$('scam').onclick=resetCam;
+sel('hm',oH,'mode');chk('hlog',oH,'log');chk('hri',oH,'ri');sel('hsp',oH,'sp');chk('hmc',oH,'mc');
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.z;
+  if(k[0]==='3'){if(k==='30')resetCam();else{S.surf.zoom=clamp(S.surf.zoom*(k==='3+'?1.25:0.8),0.3,6);req()}return}
+  const pl=k[0]==='A'?A:B;
+  if(k[1]==='+')pl.zoomAt(0.8);else if(k[1]==='-')pl.zoomAt(1.25);else if(pl===A)A.set(0,0,2.5);else fitB();
+  if(pl===A)clearP();req();
+});
+
+/* ---------- theme & resize ---------- */
+new MutationObserver(()=>{readCol();FB.key='';dirty3=true;req()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readCol();dirty3=true;req()});
+const stageRO=new ResizeObserver(()=>{resizeAll();req()});stageRO.observe(stage);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>req());
+
+/* ---------- start ---------- */
+readCol();load();
+exprEl.value=S.expr;aval.value=P.a;aout.textContent=P.a.toFixed(2);
+syncAll();
+if(!setExpr(S.expr)){S.expr='z^2';exprEl.value='z^2';setExpr('z^2')}
+const hv=VIEWS.find(x=>'#'+x[1]===location.hash);
+setView(hv?hv[0]:S.view);
+}
+</script>
+</body>
+</html>
