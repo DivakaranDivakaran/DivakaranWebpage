@@ -16,6 +16,14 @@
     "created_at": "2026-05-14T16:46:28.105756+00:00"
   },
   {
+    "id": "96344035-d343-412a-9874-5df759f2da78",
+    "title": "Real Analysis",
+    "year": "2020, 2026",
+    "institution": "Azim Premji University, Bangalore",
+    "resources_url": null,
+    "created_at": "2026-05-14T16:46:28.105756+00:00"
+  },
+  {
     "id": "e8f7dbfd-9d5b-4163-86af-bacd80b2119e",
     "title": "Computational Tools for the Sciences",
     "year": "2026",
@@ -72,6 +80,22 @@
     "created_at": "2026-05-14T16:46:28.105756+00:00"
   },
   {
+    "id": "2b95ca8e-2322-4f46-88d0-437fa1fd7b52",
+    "title": "Introduction to Programming (Python)",
+    "year": "2021, 2022, 2024",
+    "institution": "Azim Premji University, Bangalore",
+    "resources_url": null,
+    "created_at": "2026-05-14T16:46:28.105756+00:00"
+  },
+  {
+    "id": "6679de5a-72ff-46e1-b90e-13adcc03603f",
+    "title": "Linear Algebra",
+    "year": "2020, 2023, 2024",
+    "institution": "Azim Premji University, Bangalore",
+    "resources_url": null,
+    "created_at": "2026-05-14T16:46:28.105756+00:00"
+  },
+  {
     "id": "a1678721-711a-40a8-9b1e-5692a30b7689",
     "title": "Exploration in Mathematics 1",
     "year": "2023",
@@ -112,14 +136,6 @@
     "created_at": "2026-05-14T16:46:28.105756+00:00"
   },
   {
-    "id": "2b95ca8e-2322-4f46-88d0-437fa1fd7b52",
-    "title": "Introduction to Programming (Python)",
-    "year": "2021, 2022, 2024",
-    "institution": "Azim Premji University, Bangalore",
-    "resources_url": null,
-    "created_at": "2026-05-14T16:46:28.105756+00:00"
-  },
-  {
     "id": "cf2a9882-26c7-40b9-9898-9ea3d5419e09",
     "title": "Calculus of Several variables",
     "year": "2021",
@@ -136,25 +152,9 @@
     "created_at": "2026-05-14T16:46:28.105756+00:00"
   },
   {
-    "id": "6679de5a-72ff-46e1-b90e-13adcc03603f",
-    "title": "Linear Algebra",
-    "year": "2020, 2023, 2024",
-    "institution": "Azim Premji University, Bangalore",
-    "resources_url": null,
-    "created_at": "2026-05-14T16:46:28.105756+00:00"
-  },
-  {
     "id": "4dc63636-4afa-496f-be96-a9520536f38f",
     "title": "Introduction to Mathematical thinking 1 (taught using inquiry based learning with a focus on counting problems)",
     "year": "2020, 2021",
-    "institution": "Azim Premji University, Bangalore",
-    "resources_url": null,
-    "created_at": "2026-05-14T16:46:28.105756+00:00"
-  },
-  {
-    "id": "96344035-d343-412a-9874-5df759f2da78",
-    "title": "Real Analysis",
-    "year": "2020, 2026",
     "institution": "Azim Premji University, Bangalore",
     "resources_url": null,
     "created_at": "2026-05-14T16:46:28.105756+00:00"
