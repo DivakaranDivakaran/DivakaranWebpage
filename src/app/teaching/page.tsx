@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { HiDocumentDownload, HiCode, HiExternalLink } from 'react-icons/hi';
 import fs from 'fs';
 import path from 'path';
@@ -78,6 +79,24 @@ export default function Teaching() {
   } catch (error) {
     console.error("Error reading theses directory:", error);
   }
+
+  // 4. Group the course history by institution, keeping the order of courses.json,
+  // so that each institution is named once.
+  const courseGroups: { institution: string; courses: typeof courses }[] = [];
+  for (const course of courses) {
+    const group = courseGroups.find((g) => g.institution === course.institution);
+    if (group) group.courses.push(course);
+    else courseGroups.push({ institution: course.institution, courses: [course] });
+  }
+
+  // A long note in brackets at the end of a course title, e.g. "(taught using
+  // inquiry based learning ...)", goes on its own line under the title. Short
+  // ones, such as course codes like "(MTH 403)", stay with the title.
+  const splitCourseTitle = (title: string) => {
+    const m = title.match(/^(.*?)\s*\((.+)\)\s*$/);
+    if (m && m[2].length > 25) return { name: m[1], note: m[2] };
+    return { name: title, note: '' };
+  };
 
   return (
     <div className="space-y-16">
@@ -196,43 +215,27 @@ export default function Teaching() {
       {/* Section 3: Course History */}
       <section>
         <h2 className="text-3xl font-bold text-stone-800 mb-8 border-b border-stone-200 pb-2">Course History</h2>
-        
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full border-collapse bg-white rounded-lg overflow-hidden shadow-sm border border-stone-200">
-            <thead className="bg-stone-50 border-b border-stone-200">
-              <tr>
-                <th className="text-left px-6 py-4 font-serif text-[#8c1515] font-bold">Course Title</th>
-                <th className="text-left px-6 py-4 font-serif text-[#8c1515] font-bold">Year</th>
-                <th className="text-left px-6 py-4 font-serif text-[#8c1515] font-bold">Institution</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-stone-200">
-              {courses?.map((course) => (
-                <tr key={course.id} className="hover:bg-stone-50 transition-colors">
-                  <td className="px-6 py-4 font-medium text-stone-800">{course.title}</td>
-                  <td className="px-6 py-4 text-stone-600">{course.year}</td>
-                  <td className="px-6 py-4 text-stone-600">{course.institution}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
 
-        <div className="md:hidden space-y-4">
-          {courses?.map((course) => (
-            <div key={course.id} className="bg-white p-6 rounded-lg border border-stone-200 shadow-sm">
-              <h3 className="text-lg font-bold text-stone-800 mb-2">{course.title}</h3>
-              <div className="grid grid-cols-2 gap-4 text-sm text-stone-600">
-                <div>
-                  <p className="font-semibold text-stone-400 uppercase text-[10px] tracking-wider mb-1">Year</p>
-                  <p>{course.year}</p>
-                </div>
-                <div>
-                  <p className="font-semibold text-stone-400 uppercase text-[10px] tracking-wider mb-1">Institution</p>
-                  <p>{course.institution}</p>
-                </div>
-              </div>
-            </div>
+        <div className="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm divide-y divide-stone-200">
+          {courseGroups.map((group) => (
+            <Fragment key={group.institution}>
+              <h3 className="px-6 py-3 bg-stone-50 text-lg font-bold text-[#8c1515]">{group.institution}</h3>
+              {group.courses.map((course) => {
+                const { name, note } = splitCourseTitle(course.title);
+                return (
+                  <div
+                    key={course.id}
+                    className="px-6 py-3 hover:bg-[#8c1515]/5 transition-colors flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-6"
+                  >
+                    <div>
+                      <p className="font-medium text-stone-800">{name}</p>
+                      {note && <p className="text-sm text-stone-500 first-letter:uppercase">{note}</p>}
+                    </div>
+                    <p className="text-sm text-stone-600 sm:whitespace-nowrap">{course.year}</p>
+                  </div>
+                );
+              })}
+            </Fragment>
           ))}
         </div>
       </section>

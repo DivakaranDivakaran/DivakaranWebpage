@@ -1,18 +1,5 @@
 Title: Conceptual Unity Vs Cognitive Load
 Date: 20/06/2026
-Description: Much of my appreciation for mathematics comes from seeing underlying structure and
-conceptual unity across seemingly different topics. In my teaching, I have tried to
-communicate this perspective to students, with mixed success. Examples include the use of
-functional programming in a Discrete Mathematics course, discussions of redundancies
-among the axioms of a vector space, and parallels between equivalent definitions of bases
-and spanning trees. While these connections appeared mathematically natural and
+Description: Much of my appreciation for mathematics comes from seeing underlying structure and conceptual unity across seemingly different topics. In my teaching, I have tried to communicate this perspective to students, with mixed success. Examples include the use of functional programming in a Discrete Mathematics course, discussions of redundancies among the axioms of a vector space, and parallels between equivalent definitions of bases and spanning trees. While these connections appeared mathematically natural and intellectually compelling to me, many students seemed overwhelmed by the level of abstraction and cognitive load involved.
 
-intellectually compelling to me, many students seemed overwhelmed by the level of
-abstraction and cognitive load involved.
-I do not believe mathematics education should aim only at immediate comfort and
-productive struggle is essential for long-term understanding and intellectual growth. At the
-same time, my experiences have made me question how much abstraction students can
-meaningfully absorb at different stages, and how instructors can balance elegance,
-conceptual unity, accessibility, and motivation. In this talk, I will reflect on these tensions,
-discuss classroom experiences, and invite broader discussion on the role of abstraction in
-undergraduate mathematics education.
+I do not believe mathematics education should aim only at immediate comfort and productive struggle is essential for long-term understanding and intellectual growth. At the same time, my experiences have made me question how much abstraction students can meaningfully absorb at different stages, and how instructors can balance elegance, conceptual unity, accessibility, and motivation. In this talk, I will reflect on these tensions, discuss classroom experiences, and invite broader discussion on the role of abstraction in undergraduate mathematics education.
