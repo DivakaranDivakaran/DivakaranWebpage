@@ -1,0 +1,1002 @@
+\documentclass[11pt,a4paper]{report}
+
+% ---------------------------------------------------------------- fonts
+\usepackage[T1]{fontenc}
+\usepackage[sc,osf]{mathpazo}          % Palatino text and maths, old-style figures in text
+\usepackage[scaled=0.86]{helvet}       % sans serif for headings and labels
+\linespread{1.07}
+\usepackage[letterspace=90]{microtype}
+
+% ---------------------------------------------------------------- page
+\usepackage[a4paper,top=25mm,bottom=28mm,inner=32mm,outer=32mm,footskip=12mm]{geometry}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\sffamily\footnotesize\color{black!55}\thepage}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\sffamily\footnotesize\color{black!55}\thepage}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em plus 0.15em minus 0.1em}
+
+% ---------------------------------------------------------------- maths, colour, figures
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\definecolor{accent}{RGB}{0,92,122}
+\definecolor{accentlight}{RGB}{233,243,246}
+\definecolor{warm}{RGB}{170,72,30}
+\definecolor{warmlight}{RGB}{251,240,233}
+\colorlet{solid}{accent}
+\colorlet{solidedge}{accent!55!black}
+\usepackage{tikz}
+\usetikzlibrary{calc,angles,quotes,arrows.meta,decorations.pathreplacing,patterns}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs,array}
+\usepackage[font=small,labelfont={sf,bf,color=accent},labelsep=period,skip=6pt]{caption}
+\usepackage[hang,flushmargin]{footmisc}
+\usepackage{enumitem}
+\setlist{itemsep=0.25em,topsep=0.4em}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2.2em}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage[hidelinks]{hyperref}
+\hyphenation{Archi-me-dean ico-sa-he-dron do-de-ca-he-dron tetra-he-dron octa-he-dron tri-a-con-ta-he-dron Dio-phan-tine Dio-phan-tus}
+
+% ---------------------------------------------------------------- headings: numbers hang in the margin
+\titleformat{\section}[hang]{\sffamily\Large\bfseries}
+  {\llap{\color{accent}\thesection\hspace{0.7em}}}{0pt}{}
+\titlespacing*{\section}{0pt}{3.0ex plus 1ex minus .2ex}{1.0ex plus .2ex}
+\titleformat{\subsection}[hang]{\sffamily\large\bfseries}
+  {\llap{\color{accent}\thesubsection\hspace{0.7em}}}{0pt}{}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .8ex minus .2ex}{0.6ex plus .2ex}
+
+% ---------------------------------------------------------------- theorem-like environments
+\newtheoremstyle{boxed}{0pt}{0pt}{\itshape}{}{\sffamily\bfseries}{.}{0.5em}{}
+\newtheoremstyle{boxedup}{0pt}{0pt}{}{}{\sffamily\bfseries}{.}{0.5em}{}
+\newtheoremstyle{loose}{0.9em}{0.9em}{}{}{\sffamily\bfseries}{.}{0.5em}{}
+\theoremstyle{boxed}
+\newtheorem{claim}{Claim}[chapter]
+\newtheorem{theorem}[claim]{Theorem}
+\theoremstyle{boxedup}
+\newtheorem{definition}[claim]{Definition}
+\newtheorem{observation}[claim]{Observation}
+\theoremstyle{loose}
+\newtheorem{example}[claim]{Example}
+\newtheorem{remark}[claim]{Remark}
+
+\tcbset{notesbox/.style={enhanced,breakable,arc=0pt,outer arc=0pt,boxrule=0pt,
+  left=9pt,right=9pt,top=6pt,bottom=6pt,before skip=11pt,after skip=11pt}}
+\tcolorboxenvironment{claim}{notesbox,colback=warmlight,colframe=warm,leftrule=2.5pt}
+\tcolorboxenvironment{theorem}{notesbox,colback=warmlight,colframe=warm,leftrule=2.5pt}
+\tcolorboxenvironment{definition}{notesbox,colback=white,colframe=accent,leftrule=1.2pt}
+\tcolorboxenvironment{observation}{notesbox,colback=accentlight,colframe=accent,leftrule=1.2pt}
+
+% worksheet questions (numbered as on the worksheet) and the guiding questions of the lecture
+\newcounter{wsq}
+\newtcolorbox{worksheet}{notesbox,colback=accentlight,colframe=accent,leftrule=2.5pt,
+  before upper={\refstepcounter{wsq}{\sffamily\bfseries\color{accent}Worksheet question \thewsq.}\enspace}}
+\newtcolorbox{question}{notesbox,colback=white,colframe=warm,boxrule=0.6pt,
+  left=12pt,right=12pt,top=8pt,bottom=8pt,
+  before upper={\begin{center}\large\itshape},after upper={\end{center}}}
+
+\renewcommand{\qedsymbol}{\textcolor{accent}{$\blacksquare$}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\W}{\mathbb{W}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\dg}{^\circ}
+\newcommand{\emphx}[1]{\textbf{\textit{#1}}}
+
+% ---------------------------------------------------------------- lectures as chapters
+\renewcommand{\chaptername}{Lecture}
+\newcommand{\lecturesubtitle}{}
+\titleformat{\chapter}[display]{\normalfont}
+  {\sffamily\footnotesize\bfseries\color{black!55}\textls{LECTURE \thechapter}}{3pt}
+  {\fontsize{27}{32}\selectfont}
+  [\vspace{5pt}{\large\itshape\lecturesubtitle\endgraf}\vspace{10pt}{\color{accent}\rule{\textwidth}{0.8pt}\endgraf}]
+\titlespacing*{\chapter}{0pt}{0pt}{16pt}
+% \lecture[label]{title}{subtitle}
+\newcommand{\lecture}[3][]{\renewcommand{\lecturesubtitle}{#3}\chapter{#2}\label{#1}}
+
+% ---------------------------------------------------------------- contents
+\setcounter{tocdepth}{1}
+\titlecontents{chapter}[0pt]{\addvspace{9pt}\sffamily\bfseries}
+  {{\color{accent}Lecture \thecontentslabel}\quad}{}{\hfill\contentspage}
+\titlecontents{section}[4.6em]{\addvspace{1pt}\small}
+  {\contentslabel{2.4em}}{}{\titlerule*[0.7pc]{.}\contentspage}
+
+% ---------------------------------------------------------------- AI declaration
+\newcommand{\aideclaration}{%
+  \begin{tcolorbox}[enhanced,arc=0pt,outer arc=0pt,boxrule=0pt,leftrule=1.2pt,
+    colback=accentlight,colframe=accent,left=9pt,right=9pt,top=6pt,bottom=6pt]
+  \small{\sffamily\bfseries\color{accent}AI declaration.}\enspace
+  The mathematical content of these notes is mine: the notes follow closely the two lectures
+  I gave at Square Roots on 14 November 2026. They were written up from the video recordings
+  of the lectures and typeset in \LaTeX{}, including the figures, by Claude (Opus 5.5), an AI
+  model made by Anthropic. Claude also corrected a few slips made during the lectures and added
+  some footnotes.
+  \end{tcolorbox}}
+
+% ---------------------------------------------------------------- title page
+\makeatletter
+\newcommand{\maketitlepage}{%
+  \thispagestyle{empty}%
+  \vspace*{6mm}
+  {\sffamily\small\color{accent}\textls{SQUARE ROOTS}\enspace\textbar\enspace
+    Raising a Mathematician Foundation\enspace\textbar\enspace 14 November 2026\par}
+  \vspace{22pt}
+  {\fontsize{32}{38}\selectfont Dice and Square Roots\par}
+  \vspace{7pt}
+  {\large\itshape Notes of two lectures\par}
+  \vspace{12pt}
+  {\color{accent}\rule{\textwidth}{0.8pt}\par}
+  \vspace{2pt}
+  {\sffamily\small Divakaran D\enspace\textperiodcentered\enspace Azim Premji University\enspace\textperiodcentered\enspace
+    \href{mailto:divakaran.d@apu.edu.in}{divakaran.d@apu.edu.in}\par}
+  \vspace{34pt}
+  {\sffamily\footnotesize\bfseries\color{black!55}\textls{CONTENTS}\par}
+  \vspace{2pt}
+  {\setlength{\parskip}{2.5pt}\@starttoc{toc}}
+  \vfill
+  \aideclaration
+  \clearpage}
+\makeatother
+
+\begin{document}
+
+\maketitlepage
+
+\lecture[lec:dice]{Dicey Exploration}{Dice, Platonic solids and fair dice}
+
+All of us are familiar with at least one kind of dice: the cubical dice, which has six faces. It is the most common dice, and we have all played with it. There are, however, dice of other shapes. Anyone who has played tabletop games, especially role-playing games, will have come across dice like the ones in Figure~\ref{fig:dice}: a tetrahedral dice with four faces, the usual cubical dice with six faces, and a dice with twenty faces.
+
+Why would one want such dice? Changing the shape changes the chance of landing on a particular number. If a cubical dice is made very well, the chance that it lands on any particular face is $1/6$. A tetrahedron is the pyramid-like shape in which each face is a triangle and four triangles come together; a tetrahedral dice lands on each of its four faces with a chance of roughly $1/4$. The more faces a dice has, the smaller the chance of getting any one particular number.
+
+Reading a tetrahedral dice is slightly tricky. When it lands, a vertex points upwards, and the dice can be viewed from three different sides. The numbers are arranged so that, whichever side we look from, the number at the top is the same, and this top number is what we read. So a face of a tetrahedral dice carries three numbers rather than one.
+
+\begin{worksheet}
+The standard dice has a cubical shape. However, there are dice of other shapes. We give images of three dice in Figure~\ref{fig:dice}. What is common among all these shapes?
+\end{worksheet}
+
+\begin{figure}[h]
+\centering
+\begin{minipage}{0.8\textwidth}
+\begin{tikzpicture}[scale=1.0]
+\filldraw[fill=solid!21!white, draw=solidedge, line join=round] (-0.941,-0.238) -- (0.206,-0.632) -- (0.000,0.999) -- cycle;
+\filldraw[fill=solid!62!white, draw=solidedge, line join=round] (0.000,0.999) -- (0.206,-0.632) -- (0.736,-0.128) -- cycle;
+\node[font=\sffamily\footnotesize, align=center, anchor=north] at (0,-1.1) {tetrahedron\\[-1pt]{\color{black!55}four faces}};
+\end{tikzpicture}\hfill\begin{tikzpicture}[scale=1.0]
+\filldraw[fill=solid!34!white, draw=solidedge, line join=round] (-0.820,0.656) -- (-0.820,-0.468) -- (-0.251,-0.869) -- (-0.251,0.255) -- cycle;
+\filldraw[fill=solid!20!white, draw=solidedge, line join=round] (0.251,0.869) -- (-0.820,0.656) -- (-0.251,0.255) -- (0.820,0.468) -- cycle;
+\filldraw[fill=solid!58!white, draw=solidedge, line join=round] (-0.251,0.255) -- (-0.251,-0.869) -- (0.820,-0.656) -- (0.820,0.468) -- cycle;
+\node[font=\sffamily\footnotesize, align=center, anchor=north] at (0,-1.1) {cube\\[-1pt]{\color{black!55}six faces}};
+\end{tikzpicture}\hfill\begin{tikzpicture}[scale=1.0]
+\filldraw[fill=solid!62!white, draw=solidedge, line join=round] (0.231,-0.814) -- (-0.533,-0.888) -- (0.533,-0.790) -- cycle;
+\filldraw[fill=solid!23!white, draw=solidedge, line join=round] (-1.006,0.103) -- (-0.720,-0.261) -- (-0.533,0.790) -- cycle;
+\filldraw[fill=solid!52!white, draw=solidedge, line join=round] (-0.533,-0.888) -- (-0.720,-0.261) -- (-1.006,0.103) -- cycle;
+\filldraw[fill=solid!62!white, draw=solidedge, line join=round] (0.231,-0.814) -- (-0.720,-0.261) -- (-0.533,-0.888) -- cycle;
+\filldraw[fill=solid!42!white, draw=solidedge, line join=round] (0.231,0.224) -- (-0.720,-0.261) -- (0.231,-0.814) -- cycle;
+\filldraw[fill=solid!17!white, draw=solidedge, line join=round] (-0.533,0.790) -- (-0.720,-0.261) -- (0.231,0.224) -- cycle;
+\filldraw[fill=solid!20!white, draw=solidedge, line join=round] (-0.533,0.790) -- (0.231,0.224) -- (0.533,0.888) -- cycle;
+\filldraw[fill=solid!61!white, draw=solidedge, line join=round] (0.231,0.224) -- (0.231,-0.814) -- (1.006,-0.103) -- cycle;
+\filldraw[fill=solid!62!white, draw=solidedge, line join=round] (1.006,-0.103) -- (0.231,-0.814) -- (0.533,-0.790) -- cycle;
+\filldraw[fill=solid!47!white, draw=solidedge, line join=round] (0.533,0.888) -- (0.231,0.224) -- (1.006,-0.103) -- cycle;
+\node[font=\sffamily\footnotesize, align=center, anchor=north] at (0,-1.1) {icosahedron\\[-1pt]{\color{black!55}twenty faces}};
+\end{tikzpicture}
+\end{minipage}
+\caption{The shapes of three common dice.}
+\label{fig:dice}
+\end{figure}
+
+\section{Polyhedra and Platonic solids}
+
+Several things are common to the three shapes. They are all three-dimensional, they all have more than three faces, and each of them is as likely to land on one face as on any other. But the most important commonality is in the shapes themselves: in each case the faces are \emph{polygons}, and in fact \emph{regular} polygons. Each face of the tetrahedron is an equilateral triangle, each face of the cube is a square, and each face of the twenty-sided dice is again an equilateral triangle.
+
+\begin{definition}
+A solid whose faces are polygons is called a \emphx{polyhedron} (plural: \emph{polyhedra}).
+\end{definition}
+
+\begin{definition}
+A dice is \emphx{fair} if every face is equally likely; that is, the probability that the dice lands on a particular face does not depend on which face we choose.
+\end{definition}
+
+In the same way, a coin is fair if heads and tails are equally likely. Fairness is what we would like our dice and coins to have: we don't want any kind of cheating. The three dice of Figure~\ref{fig:dice} are fair, and they are examples of very special polyhedra called \emph{Platonic solids}.
+
+\begin{definition}
+A polyhedron is a \emphx{Platonic solid} if
+\begin{enumerate}
+\item all faces are regular polygons (in particular, they are convex);
+\item each vertex has the same number of faces meeting at it;
+\item two faces intersect only in an edge;
+\item each face ``looks like'' any other face; that is, all the faces are congruent.
+\end{enumerate}
+\end{definition}
+
+Let us look at these conditions one by one.
+
+\emph{Convexity.} Regularity is one property of a polygon and convexity is another; we want the faces to have both. A polygon is \emph{convex} if all its interior angles are less than $180\dg$. Another way of defining convexity: if we take any two points of the polygon and join them by a straight line segment, the segment lies completely inside the polygon. In a polygon that is not convex there are two points whose joining segment does not lie inside it (Figure~\ref{fig:convex}). We do not want such polygons as faces.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1]
+\filldraw[fill=accent!10, draw=solidedge, thick, line join=round] (90:1.3)--(162:1.3)--(234:1.3)--(306:1.3)--(18:1.3)--cycle;
+\coordinate (P) at ($(162:1.3)!0.35!(234:1.3)$);
+\coordinate (Q) at ($(18:1.3)!0.3!(306:1.3)$);
+\draw[warm, thick] (P)--(Q);
+\fill[warm] (P) circle (1.5pt) (Q) circle (1.5pt);
+\node[font=\sffamily\footnotesize] at (0,-1.6) {convex};
+\end{tikzpicture}
+\hspace{2.5cm}
+\begin{tikzpicture}[scale=1]
+\coordinate (A) at (-1.2,-1.0); \coordinate (B) at (1.2,-1.0); \coordinate (C) at (1.2,1.1);
+\coordinate (D) at (0,0.05); \coordinate (E) at (-1.2,1.1);
+\filldraw[fill=accent!10, draw=solidedge, thick, line join=round] (A)--(B)--(C)--(D)--(E)--cycle;
+\pic[draw=warm, angle radius=0.32cm] {angle=E--D--C};
+\coordinate (P) at (-0.95,0.85); \coordinate (Q) at (0.95,0.85);
+\draw[warm, thick] (P)--(Q);
+\fill[warm] (P) circle (1.5pt) (Q) circle (1.5pt);
+\node[font=\sffamily\footnotesize] at (0,-1.6) {not convex};
+\end{tikzpicture}
+\caption{In the polygon on the right, the angle at the marked vertex is bigger than $180\dg$, and the segment joining the two marked points does not lie inside the polygon.}
+\label{fig:convex}
+\end{figure}
+
+\emph{Faces meet along edges.} Two faces do meet, but only along an edge: the polygons are glued together along their edges, and they are not allowed to cut through each other. (If we allowed faces to pass through one another, we would be led to other shapes, such as the Kepler solids, rather than Platonic solids.)
+
+\emph{All faces look alike.} Condition (iv) says more than condition (ii): not only does every vertex look like every other vertex, every face looks exactly like every other face. The precise way of saying ``looks alike'' is that the faces are \emph{congruent}. For triangles there are easy tests for congruence (the SSS test, the SAS test and so on), but for other polygons it is not so simple. So we understand congruence in terms of motion: two polygons are \emphx{congruent} if we can pick up one of them, move it around (rotate it, translate it) and place it on top of the other so that they match exactly.
+
+\begin{remark}
+Some philosophers associated the Platonic solids with the elements; the tetrahedron, for instance, was associated with fire. Since there were five elements and five solids, it was natural to link them, and reasons were offered: fire is hot, and the pointed shape of the tetrahedron pierces you. But this is not science or mathematics; it is really a belief. There is no reason to think that a tetrahedron describes fire better than, say, an octahedron does.
+\end{remark}
+
+There is another remarkable property shared by all these shapes. Let $V$, $E$ and $F$ be the numbers of vertices, edges and faces of the solid. Then
+\[
+V - E + F = 2.
+\]
+This is \emph{Euler's formula}. For the tetrahedron, $4-6+4=2$; for the cube, $8-12+6=2$; for the twenty-sided dice, $12-30+20=2$. As of now we have no idea why this should be true; it looks like a coincidence. Euler's formula is considered one of the birthplaces of the subject called \emph{topology}: one of the first instances of somebody doing topology.
+
+The condition that all faces are regular and congruent turns out to be very restrictive.
+
+\begin{claim}\label{claim:five}
+There are exactly five Platonic solids.
+\end{claim}
+
+\section{Why there are only five Platonic solids}\label{sec:five}
+
+The first idea in the proof is the following. Suppose $k$ regular polygons, all congruent, meet at a vertex of a solid. Since the polygons are regular, all their angles are equal, so the total angle at that vertex is $k$ times the interior angle of the polygon.
+
+For instance, take three equilateral triangles and place them side by side around a common vertex, as in Figure~\ref{fig:fold}. Each angle at the vertex is $60\dg$, so together they make $180\dg$. Now bend each of the triangles downwards until the two free edges meet. The triangles themselves do not bend while we do this (think of them as metal sheets rather than sheets of paper), so their angles do not change, and the total angle at the vertex stays $180\dg$. The result is a corner of a solid; in fact, a corner of a tetrahedron.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1.2]
+\coordinate (O) at (0,0);
+\coordinate (A0) at (0:2); \coordinate (A1) at (60:2); \coordinate (A2) at (120:2); \coordinate (A3) at (180:2);
+\filldraw[fill=accent!12, draw=solidedge, line join=round] (O)--(A0)--(A1)--cycle;
+\filldraw[fill=accent!24, draw=solidedge, line join=round] (O)--(A1)--(A2)--cycle;
+\filldraw[fill=accent!12, draw=solidedge, line join=round] (O)--(A2)--(A3)--cycle;
+\pic[draw, angle radius=0.5cm, "$60\dg$", angle eccentricity=1.9, font=\footnotesize] {angle=A0--O--A1};
+\pic[draw, angle radius=0.5cm, "$60\dg$", angle eccentricity=1.9, font=\footnotesize] {angle=A1--O--A2};
+\pic[draw, angle radius=0.5cm, "$60\dg$", angle eccentricity=1.9, font=\footnotesize] {angle=A2--O--A3};
+\draw[-{Stealth[length=2.4mm]}, warm, thick] (1.55,-0.12) to[bend left=50] node[below, font=\footnotesize\itshape, text=black] {bend down until these edges meet} (-1.55,-0.12);
+\end{tikzpicture}
+\hspace{1.2cm}
+\raisebox{0.6cm}{\begin{tikzpicture}[scale=1.0]
+\filldraw[fill=solid!21!white, draw=solidedge, line join=round] (-1.121,-0.284) -- (0.245,-0.752) -- (0.000,1.189) -- cycle;
+\filldraw[fill=solid!62!white, draw=solidedge, line join=round] (0.000,1.189) -- (0.245,-0.752) -- (0.876,-0.153) -- cycle;
+\end{tikzpicture}
+}
+\caption{Three equilateral triangles around a vertex make $3\times 60\dg = 180\dg$. Folding them down gives a corner of a tetrahedron; the angles do not change.}
+\label{fig:fold}
+\end{figure}
+
+Now suppose the total angle at the vertex were exactly $360\dg$. Then the polygons would fit together lying flat in a plane, and we could not bend them down: instead of the corner of a solid we would get a piece of a \emph{tiling} of the plane. If the total were greater than $360\dg$, we would not be able to fit the polygons together at all; they would overlap, and overlaps are not allowed by condition (iii). So for the polygons to come downwards and form the corner of a solid, we need the following.
+
+\begin{observation}
+At every vertex of a Platonic solid, the sum of the angles of the faces meeting there is strictly less than $360\dg$.
+\end{observation}
+
+\subsection{The angles of a regular polygon}
+
+We therefore need to know the interior angle of a regular polygon. Everyone knows that the angles of an equilateral triangle are $60\dg$ and the angles of a square are $90\dg$. What about a regular pentagon?
+
+Split the pentagon into three triangles by drawing the two diagonals from one vertex, as in Figure~\ref{fig:pentagon} (left). The angles of the three triangles together make up exactly the angles of the pentagon: at the vertex from which the diagonals are drawn, the angle of the pentagon is split into three pieces; at the two vertices opposite to it, it is split into two pieces each; and at the remaining two vertices it is the angle of a single triangle. The angles of each triangle add up to $180\dg$. Therefore the angles of the pentagon add up to
+\[
+3\times 180\dg = 540\dg,
+\]
+and each angle of a regular pentagon is $540\dg/5 = 108\dg$. We could also cut the pentagon differently, say into a quadrilateral and a triangle by one diagonal, and then cut the quadrilateral into two triangles. This is basically drawing the diagonals from different vertices, and it gives the same answer. In general, a polygon with $n$ sides can be cut into $n-2$ triangles, so its interior angles add up to $(n-2)\times 180\dg$.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1.15]
+\coordinate (A) at (90:1.4); \coordinate (B) at (162:1.4); \coordinate (C) at (234:1.4);
+\coordinate (D) at (306:1.4); \coordinate (E) at (18:1.4);
+\filldraw[fill=accent!10, draw=none] (A)--(B)--(C)--cycle;
+\filldraw[fill=accent!24, draw=none] (A)--(C)--(D)--cycle;
+\filldraw[fill=accent!10, draw=none] (A)--(D)--(E)--cycle;
+\draw[solidedge, thick, line join=round] (A)--(B)--(C)--(D)--(E)--cycle;
+\draw[solidedge] (A)--(C) (A)--(D);
+\node[font=\footnotesize] at (barycentric cs:A=1,B=1,C=1) {$180\dg$};
+\node[font=\footnotesize] at (barycentric cs:A=1,C=1,D=1) {$180\dg$};
+\node[font=\footnotesize] at (barycentric cs:A=1,D=1,E=1) {$180\dg$};
+\end{tikzpicture}
+\hspace{2.5cm}
+\begin{tikzpicture}[scale=1.05]
+\coordinate (B) at (-1,0.45); \coordinate (A) at (0,1.45); \coordinate (E) at (1,0.45);
+\coordinate (D) at (1,-1); \coordinate (C) at (-1,-1); \coordinate (X) at (0.85,2.3);
+\filldraw[fill=accent!10, draw=solidedge, thick, line join=round] (A)--(B)--(C)--(D)--(E)--cycle;
+\draw[solidedge, dashed] (A)--(X);
+\pic[draw, angle radius=0.38cm, "$a$", angle eccentricity=1.6, font=\footnotesize] {angle=B--A--E};
+\pic[draw, angle radius=0.30cm, "$b$", angle eccentricity=1.75, font=\footnotesize] {angle=C--B--A};
+\pic[draw, angle radius=0.30cm, "$c$", angle eccentricity=1.75, font=\footnotesize] {angle=D--C--B};
+\pic[draw, angle radius=0.30cm, "$d$", angle eccentricity=1.75, font=\footnotesize] {angle=E--D--C};
+\pic[draw, angle radius=0.30cm, "$e$", angle eccentricity=1.75, font=\footnotesize] {angle=A--E--D};
+\pic[draw=warm, thick, angle radius=0.45cm] {angle=E--A--X};
+\node[font=\footnotesize, text=warm, right] at (0.42,1.55) {$180\dg-a$};
+\end{tikzpicture}
+\caption{Left: the angles of a pentagon add up to $3\times 180\dg$. Right: the exterior angle at a vertex is $180\dg$ minus the interior angle.}
+\label{fig:pentagon}
+\end{figure}
+
+A common guess is that the angle of a regular pentagon is $360\dg/5 = 72\dg$. This number does appear, but as a different angle: the \emph{exterior} angle. If the interior angles of a polygon with $n$ sides are $a, b, c, \dots$, then the exterior angles are $180\dg-a$, $180\dg-b$, $180\dg-c$, and so on (Figure~\ref{fig:pentagon}, right). Adding them up,
+\begin{align*}
+(180\dg-a)+(180\dg-b)+\cdots &= n\times 180\dg - (a+b+\cdots)\\
+&= n\times 180\dg - (n-2)\times 180\dg = 360\dg.
+\end{align*}
+So the exterior angles of a polygon always add up to $360\dg$, whereas what the interior angles add up to depends on the number of vertices. For a regular pentagon, each exterior angle is $360\dg/5=72\dg$, and each interior angle is $180\dg-72\dg=108\dg$. Using these ideas we get the angles in Table~\ref{tab:angles}.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{l*{4}{c}}
+\toprule
+\sffamily Regular polygon & triangle & square & pentagon & hexagon \\
+\sffamily Number of sides & $3$ & $4$ & $5$ & $6$ \\
+\midrule
+\sffamily Interior angle & $60\dg$ & $90\dg$ & $108\dg$ & $120\dg$ \\
+\bottomrule
+\end{tabular}
+\caption{Interior angles of regular polygons.}
+\label{tab:angles}
+\end{table}
+
+\subsection{The five possibilities}
+
+Since all faces of a Platonic solid are congruent, either all faces are equilateral triangles, or all are squares, or all are regular pentagons, or all are regular hexagons, and so on. At least three faces have to meet at a vertex to make a corner of a solid. But three regular hexagons meeting at a vertex give $3\times 120\dg = 360\dg$, so we cannot form a Platonic solid with hexagons, and polygons with more sides have even bigger angles. So the faces of a Platonic solid can only be triangles, squares or pentagons.
+
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{Triangles.} Three triangles at a vertex give $180\dg$, four give $240\dg$ and five give $300\dg$, all of which are fine. But six triangles give $360\dg$, which is a problem. So the number of triangles at a vertex can be three, four or five.
+\item \emph{Squares.} Three squares give $3\times 90\dg = 270\dg$; four squares give $360\dg$. So only three squares can meet at a vertex.
+\item \emph{Pentagons.} Three pentagons give $3\times 108\dg = 324\dg$; four give $432\dg$. So only three pentagons can meet at a vertex.
+\end{itemize}
+
+There are thus exactly five possibilities, and corresponding to each possibility there is exactly one Platonic solid (Table~\ref{tab:platonic} and Figure~\ref{fig:platonic}). This is why there are exactly five Platonic solids.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcclc}
+\toprule
+\sffamily Faces & \sffamily Faces at a vertex & \sffamily Angle sum & \sffamily Platonic solid & \sffamily Number of faces \\
+\midrule
+triangles & $3$ & $180\dg$ & tetrahedron & $4$ \\
+triangles & $4$ & $240\dg$ & octahedron & $8$ \\
+triangles & $5$ & $300\dg$ & icosahedron & $20$ \\
+squares & $3$ & $270\dg$ & cube & $6$ \\
+pentagons & $3$ & $324\dg$ & dodecahedron & $12$ \\
+\bottomrule
+\end{tabular}
+\caption{The only ways in which regular polygons can meet at the vertices of a Platonic solid.}
+\label{tab:platonic}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1.0]
+\filldraw[fill=solid!21!white, draw=solidedge, line join=round] (-0.941,-0.238) -- (0.206,-0.632) -- (0.000,0.999) -- cycle;
+\filldraw[fill=solid!62!white, draw=solidedge, line join=round] (0.000,0.999) -- (0.206,-0.632) -- (0.736,-0.128) -- cycle;
+\node[font=\sffamily\footnotesize, align=center, anchor=north] at (0,-1.1) {tetrahedron\\[-1pt]{\color{black!55}d4}};
+\end{tikzpicture}\hfill\begin{tikzpicture}[scale=1.0]
+\filldraw[fill=solid!62!white, draw=solidedge, line join=round] (0.359,-0.305) -- (-0.987,-0.111) -- (0.000,-0.999) -- cycle;
+\filldraw[fill=solid!62!white, draw=solidedge, line join=round] (0.000,-0.999) -- (0.987,0.111) -- (0.359,-0.305) -- cycle;
+\filldraw[fill=solid!49!white, draw=solidedge, line join=round] (0.359,-0.305) -- (0.987,0.111) -- (0.000,0.999) -- cycle;
+\filldraw[fill=solid!17!white, draw=solidedge, line join=round] (0.000,0.999) -- (-0.987,-0.111) -- (0.359,-0.305) -- cycle;
+\node[font=\sffamily\footnotesize, align=center, anchor=north] at (0,-1.1) {octahedron\\[-1pt]{\color{black!55}d8}};
+\end{tikzpicture}\hfill\begin{tikzpicture}[scale=1.0]
+\filldraw[fill=solid!62!white, draw=solidedge, line join=round] (0.231,-0.814) -- (-0.533,-0.888) -- (0.533,-0.790) -- cycle;
+\filldraw[fill=solid!23!white, draw=solidedge, line join=round] (-1.006,0.103) -- (-0.720,-0.261) -- (-0.533,0.790) -- cycle;
+\filldraw[fill=solid!52!white, draw=solidedge, line join=round] (-0.533,-0.888) -- (-0.720,-0.261) -- (-1.006,0.103) -- cycle;
+\filldraw[fill=solid!62!white, draw=solidedge, line join=round] (0.231,-0.814) -- (-0.720,-0.261) -- (-0.533,-0.888) -- cycle;
+\filldraw[fill=solid!42!white, draw=solidedge, line join=round] (0.231,0.224) -- (-0.720,-0.261) -- (0.231,-0.814) -- cycle;
+\filldraw[fill=solid!17!white, draw=solidedge, line join=round] (-0.533,0.790) -- (-0.720,-0.261) -- (0.231,0.224) -- cycle;
+\filldraw[fill=solid!20!white, draw=solidedge, line join=round] (-0.533,0.790) -- (0.231,0.224) -- (0.533,0.888) -- cycle;
+\filldraw[fill=solid!61!white, draw=solidedge, line join=round] (0.231,0.224) -- (0.231,-0.814) -- (1.006,-0.103) -- cycle;
+\filldraw[fill=solid!62!white, draw=solidedge, line join=round] (1.006,-0.103) -- (0.231,-0.814) -- (0.533,-0.790) -- cycle;
+\filldraw[fill=solid!47!white, draw=solidedge, line join=round] (0.533,0.888) -- (0.231,0.224) -- (1.006,-0.103) -- cycle;
+\node[font=\sffamily\footnotesize, align=center, anchor=north] at (0,-1.1) {icosahedron\\[-1pt]{\color{black!55}d20}};
+\end{tikzpicture}\hfill\begin{tikzpicture}[scale=1.0]
+\filldraw[fill=solid!34!white, draw=solidedge, line join=round] (-0.779,0.623) -- (-0.779,-0.445) -- (-0.238,-0.826) -- (-0.238,0.242) -- cycle;
+\filldraw[fill=solid!20!white, draw=solidedge, line join=round] (0.238,0.826) -- (-0.779,0.623) -- (-0.238,0.242) -- (0.779,0.445) -- cycle;
+\filldraw[fill=solid!58!white, draw=solidedge, line join=round] (-0.238,0.242) -- (-0.238,-0.826) -- (0.779,-0.623) -- (0.779,0.445) -- cycle;
+\node[font=\sffamily\footnotesize, align=center, anchor=north] at (0,-1.1) {cube\\[-1pt]{\color{black!55}d6}};
+\end{tikzpicture}\hfill\begin{tikzpicture}[scale=1.0]
+\filldraw[fill=solid!61!white, draw=solidedge, line join=round] (-0.817,-0.226) -- (-1.049,0.018) -- (-0.764,-0.437) -- (-0.356,-0.961) -- (-0.389,-0.831) -- cycle;
+\filldraw[fill=solid!18!white, draw=solidedge, line join=round] (-0.389,0.308) -- (-0.356,0.882) -- (-0.764,0.703) -- (-1.049,0.018) -- (-0.817,-0.226) -- cycle;
+\filldraw[fill=solid!62!white, draw=solidedge, line join=round] (0.764,-0.703) -- (0.303,-0.671) -- (-0.389,-0.831) -- (-0.356,-0.961) -- (0.356,-0.882) -- cycle;
+\filldraw[fill=solid!39!white, draw=solidedge, line join=round] (-0.389,0.308) -- (-0.817,-0.226) -- (-0.389,-0.831) -- (0.303,-0.671) -- (0.303,0.033) -- cycle;
+\filldraw[fill=solid!62!white, draw=solidedge, line join=round] (0.303,0.033) -- (0.303,-0.671) -- (0.764,-0.703) -- (1.049,-0.018) -- (0.764,0.437) -- cycle;
+\filldraw[fill=solid!22!white, draw=solidedge, line join=round] (0.356,0.961) -- (-0.356,0.882) -- (-0.389,0.308) -- (0.303,0.033) -- (0.764,0.437) -- cycle;
+\node[font=\sffamily\footnotesize, align=center, anchor=north] at (0,-1.1) {dodecahedron\\[-1pt]{\color{black!55}d12}};
+\end{tikzpicture}
+\caption{The five Platonic solids. As dice they are called d4, d8, d20, d6 and d12 (see Section~\ref{sec:odd}).}
+\label{fig:platonic}
+\end{figure}
+
+\begin{remark}
+Three squares can meet at a vertex. If we cut each square into two triangles along a diagonal, do we get six triangles meeting at a vertex? No contradiction arises, because these triangles are not equilateral. If the square has side $1$, the diagonal has length $\sqrt{2}$, so the triangles are isosceles but not equilateral: each has one big angle of $90\dg$ and two small angles. The counts above are for regular polygons; for example, five triangles at a vertex give $5\times 60\dg = 300\dg$ precisely because the triangles are equilateral.
+\end{remark}
+
+\begin{remark}
+There is a pairing between Platonic solids: taking the centre of each face of a Platonic solid as a vertex, we get another Platonic solid, called its \emph{dual}. We shall not go in this direction, because for us today the important thing is not Platonic solids but dice.
+\end{remark}
+
+\section{Fair dice}
+
+\begin{worksheet}
+Construct your own dice. Are all the numbers equally likely? Give at least one example of a dice where all numbers are not equally likely.
+\end{worksheet}
+
+By a dice we mean a solid shape whose faces are polygons (a polyhedral shape), with numbers written on its faces, which we throw down. We shall not worry about how the mass is distributed: we assume that the dice is made of one material, say plastic, which is equally dense throughout, so that there is no unevenness in how the material is distributed inside the dice. Then everything about fairness can be said in terms of the shape, and the question becomes:
+\begin{question}
+What property should the shape of a dice have, so that the dice is fair?
+\end{question}
+
+\begin{example}
+Take a very long cuboid (Figure~\ref{fig:cuboid}). The two square ends are very unlikely, while the other four sides are all more likely. So this is a dice in which all numbers are not equally likely.
+\end{example}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1.0]
+\filldraw[fill=solid!34!white, draw=solidedge, line join=round] (-0.379,1.238) -- (-0.379,-1.173) -- (-0.087,-1.347) -- (-0.087,1.063) -- cycle;
+\filldraw[fill=solid!20!white, draw=solidedge, line join=round] (0.087,1.347) -- (-0.379,1.238) -- (-0.087,1.063) -- (0.379,1.173) -- cycle;
+\filldraw[fill=solid!60!white, draw=solidedge, line join=round] (-0.087,1.063) -- (-0.087,-1.347) -- (0.379,-1.238) -- (0.379,1.173) -- cycle;
+\end{tikzpicture}
+\caption{A very long cuboid is not a fair dice.}
+\label{fig:cuboid}
+\end{figure}
+
+A good guess is that \emph{if all faces are congruent, then the dice is fair}. This is why Platonic solids seem like good dice. The guess is correct: if all faces are congruent, the dice is unbiased.\footnote{To be precise, what is needed is that the solid has enough symmetry to carry any face onto any other face (the solid is \emph{face-transitive}). Congruence of the faces alone is not quite enough: the twelve faces of the \emph{snub disphenoid} are congruent equilateral triangles, but its symmetries cannot carry every face onto every other face, so there is no reason to expect it to be fair. Besides the Platonic and Catalan solids, the convex face-transitive polyhedra include infinite families such as the bipyramids and the trapezohedra; the familiar ten-sided dice is a pentagonal trapezohedron.}
+
+Solids all of whose faces are congruent are more general than Platonic solids. In a Platonic solid we ask for more: all faces should be regular polygons, and every vertex should look like every other vertex. If we only ask that all faces be congruent, the faces need not be regular polygons, and because of this the vertices need not all look the same. Such solids are called \emph{Catalan solids} (Figure~\ref{fig:catalan}). Their faces can be, for instance, isosceles triangles, rhombi or kites. There are nice dice made out of Catalan solids; they are interesting to look at and make very good dice.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1.0]
+\filldraw[fill=warm!20!white, draw=solidedge, line join=round] (0.362,0.835) -- (-0.466,0.416) -- (-0.362,0.304) -- cycle;
+\filldraw[fill=warm!28!white, draw=solidedge, line join=round] (-0.362,0.304) -- (-0.466,0.416) -- (-0.777,-0.446) -- cycle;
+\filldraw[fill=warm!30!white, draw=solidedge, line join=round] (-0.362,0.304) -- (0.466,0.267) -- (0.362,0.835) -- cycle;
+\filldraw[fill=warm!50!white, draw=solidedge, line join=round] (0.777,-0.694) -- (0.466,0.267) -- (-0.362,0.304) -- cycle;
+\filldraw[fill=warm!62!white, draw=solidedge, line join=round] (0.362,0.835) -- (0.466,0.267) -- (0.777,-0.694) -- cycle;
+\filldraw[fill=warm!58!white, draw=solidedge, line join=round] (-0.362,0.304) -- (-0.217,-0.501) -- (0.777,-0.694) -- cycle;
+\filldraw[fill=warm!47!white, draw=solidedge, line join=round] (-0.777,-0.446) -- (-0.217,-0.501) -- (-0.362,0.304) -- cycle;
+\filldraw[fill=warm!62!white, draw=solidedge, line join=round] (0.777,-0.694) -- (-0.217,-0.501) -- (-0.777,-0.446) -- cycle;
+\node[font=\sffamily\footnotesize, align=center, anchor=north] at (0,-1.1) {triakis\\tetrahedron\\[-1pt]{\color{black!55}12 isosceles triangles}};
+\end{tikzpicture}\hfill\begin{tikzpicture}[scale=1.0]
+\filldraw[fill=warm!62!white, draw=solidedge, line join=round] (-0.266,-0.730) -- (-0.959,-0.146) -- (-0.693,-0.402) -- (0.000,-0.987) -- cycle;
+\filldraw[fill=warm!62!white, draw=solidedge, line join=round] (-0.266,-0.730) -- (0.000,-0.987) -- (0.693,-0.584) -- (0.427,-0.328) -- cycle;
+\filldraw[fill=warm!62!white, draw=solidedge, line join=round] (0.693,-0.584) -- (0.959,0.146) -- (0.693,0.402) -- (0.427,-0.328) -- cycle;
+\filldraw[fill=warm!37!white, draw=solidedge, line join=round] (-0.266,0.256) -- (-0.959,-0.146) -- (-0.266,-0.730) -- (0.427,-0.328) -- cycle;
+\filldraw[fill=warm!13!white, draw=solidedge, line join=round] (0.000,0.987) -- (-0.693,0.584) -- (-0.959,-0.146) -- (-0.266,0.256) -- cycle;
+\filldraw[fill=warm!28!white, draw=solidedge, line join=round] (-0.266,0.256) -- (0.427,-0.328) -- (0.693,0.402) -- (0.000,0.987) -- cycle;
+\node[font=\sffamily\footnotesize, align=center, anchor=north] at (0,-1.1) {rhombic\\dodecahedron\\[-1pt]{\color{black!55}12 rhombi}};
+\end{tikzpicture}\hfill\begin{tikzpicture}[scale=1.0]
+\filldraw[fill=warm!50!white, draw=solidedge, line join=round] (-0.959,-0.146) -- (-0.678,-0.801) -- (-0.291,-0.799) -- (-0.376,-0.335) -- cycle;
+\filldraw[fill=warm!60!white, draw=solidedge, line join=round] (0.427,-0.328) -- (-0.376,-0.335) -- (-0.291,-0.799) -- (0.302,-0.930) -- cycle;
+\filldraw[fill=warm!62!white, draw=solidedge, line join=round] (0.302,-0.930) -- (0.758,-0.639) -- (0.980,-0.129) -- (0.427,-0.328) -- cycle;
+\filldraw[fill=warm!62!white, draw=solidedge, line join=round] (0.302,-0.930) -- (-0.291,-0.799) -- (-0.678,-0.801) -- (0.000,-0.987) -- cycle;
+\filldraw[fill=warm!26!white, draw=solidedge, line join=round] (-0.980,0.129) -- (-0.959,-0.146) -- (-0.678,0.594) -- (-0.758,0.639) -- cycle;
+\filldraw[fill=warm!19!white, draw=solidedge, line join=round] (-0.678,0.594) -- (0.000,0.987) -- (-0.302,0.930) -- (-0.758,0.639) -- cycle;
+\filldraw[fill=warm!21!white, draw=solidedge, line join=round] (-0.959,-0.146) -- (-0.376,-0.335) -- (-0.291,0.280) -- (-0.678,0.594) -- cycle;
+\filldraw[fill=warm!31!white, draw=solidedge, line join=round] (0.302,0.466) -- (-0.291,0.280) -- (-0.376,-0.335) -- (0.427,-0.328) -- cycle;
+\filldraw[fill=warm!14!white, draw=solidedge, line join=round] (0.302,0.466) -- (0.000,0.987) -- (-0.678,0.594) -- (-0.291,0.280) -- cycle;
+\filldraw[fill=warm!62!white, draw=solidedge, line join=round] (0.980,-0.129) -- (0.959,0.146) -- (0.678,0.801) -- (0.758,0.440) -- cycle;
+\filldraw[fill=warm!51!white, draw=solidedge, line join=round] (0.302,0.466) -- (0.427,-0.328) -- (0.980,-0.129) -- (0.758,0.440) -- cycle;
+\filldraw[fill=warm!34!white, draw=solidedge, line join=round] (0.678,0.801) -- (0.000,0.987) -- (0.302,0.466) -- (0.758,0.440) -- cycle;
+\node[font=\sffamily\footnotesize, align=center, anchor=north] at (0,-1.1) {deltoidal\\icositetrahedron\\[-1pt]{\color{black!55}24 kites}};
+\end{tikzpicture}\hfill\begin{tikzpicture}[scale=1.0]
+\filldraw[fill=warm!62!white, draw=solidedge, line join=round] (-0.859,-0.603) -- (-0.328,-0.871) -- (0.152,-1.021) -- (-0.378,-0.752) -- cycle;
+\filldraw[fill=warm!36!white, draw=solidedge, line join=round] (-0.765,-0.196) -- (-0.859,0.435) -- (-0.953,0.028) -- (-0.859,-0.603) -- cycle;
+\filldraw[fill=warm!62!white, draw=solidedge, line join=round] (0.246,-0.614) -- (0.152,-1.021) -- (0.683,-0.648) -- (0.777,-0.242) -- cycle;
+\filldraw[fill=warm!48!white, draw=solidedge, line join=round] (-0.284,-0.346) -- (-0.765,-0.196) -- (-0.859,-0.603) -- (-0.378,-0.752) -- cycle;
+\filldraw[fill=warm!62!white, draw=solidedge, line join=round] (-0.378,-0.752) -- (0.152,-1.021) -- (0.246,-0.614) -- (-0.284,-0.346) -- cycle;
+\filldraw[fill=warm!51!white, draw=solidedge, line join=round] (0.246,0.027) -- (-0.284,-0.346) -- (0.246,-0.614) -- (0.777,-0.242) -- cycle;
+\filldraw[fill=warm!41!white, draw=solidedge, line join=round] (0.246,0.027) -- (0.777,-0.242) -- (0.683,0.389) -- (0.152,0.658) -- cycle;
+\filldraw[fill=warm!21!white, draw=solidedge, line join=round] (0.152,0.658) -- (0.328,0.871) -- (-0.152,1.021) -- (-0.328,0.807) -- cycle;
+\filldraw[fill=warm!39!white, draw=solidedge, line join=round] (0.683,0.389) -- (0.859,0.603) -- (0.328,0.871) -- (0.152,0.658) -- cycle;
+\filldraw[fill=warm!62!white, draw=solidedge, line join=round] (0.683,-0.648) -- (0.859,-0.435) -- (0.953,-0.028) -- (0.777,-0.242) -- cycle;
+\filldraw[fill=warm!62!white, draw=solidedge, line join=round] (0.683,0.389) -- (0.777,-0.242) -- (0.953,-0.028) -- (0.859,0.603) -- cycle;
+\filldraw[fill=warm!19!white, draw=solidedge, line join=round] (-0.328,0.807) -- (-0.152,1.021) -- (-0.683,0.648) -- (-0.859,0.435) -- cycle;
+\filldraw[fill=warm!12!white, draw=solidedge, line join=round] (-0.378,0.285) -- (0.152,0.658) -- (-0.328,0.807) -- (-0.859,0.435) -- cycle;
+\filldraw[fill=warm!24!white, draw=solidedge, line join=round] (0.246,0.027) -- (0.152,0.658) -- (-0.378,0.285) -- (-0.284,-0.346) -- cycle;
+\filldraw[fill=warm!22!white, draw=solidedge, line join=round] (-0.378,0.285) -- (-0.859,0.435) -- (-0.765,-0.196) -- (-0.284,-0.346) -- cycle;
+\node[font=\sffamily\footnotesize, align=center, anchor=north] at (0,-1.1) {rhombic\\triacontahedron\\[-1pt]{\color{black!55}30 rhombi}};
+\end{tikzpicture}
+\caption{Four of the thirteen Catalan solids. All the faces of each solid are congruent, but they are not regular polygons, and not all vertices look alike.}
+\label{fig:catalan}
+\end{figure}
+
+Just as there are only five Platonic solids, there are very few Catalan solids: there are only thirteen of them, and they all happen to be very nice. The proof is very similar to the one we saw for Platonic solids. The faces are all the same, but they are no longer regular polygons; they may be isosceles triangles, or other polygons. One again analyses the angles at the vertices, using the fact that the angles at a vertex must add up to less than $360\dg$, and tries to list out all the possibilities, for instance in a table. It takes more effort and is more tedious, but conceptually it is not a lot harder than what we did for Platonic solids.
+
+Why not use a sphere, or some other curved shape? A sphere keeps rolling; it won't stop anywhere, and it has no specific sides in the first place. We want polygonal faces because the dice should land properly and stay put. Stability also explains why faces that are regular polygons are preferred. A thin, narrow rectangle can have the same area as a square (if we choose the length and width correctly), but we understand intuitively that the square is more stable: a dice which falls on a thin rectangular face may topple over. We don't want that.
+
+\section{Fair dice whose faces are not alike}
+
+All faces being congruent is a \emph{sufficient} condition for a dice to be fair. Is it \emph{necessary}? To illustrate the difference: for me, being hungry is a sufficient condition for eating; if I am hungry, I will eat. But it is not necessary. I might not be hungry right now, but if you bring me a nice rasgulla, I will eat it. So we ask: can there exist dice whose faces are not all congruent but which are still fair?
+
+\begin{worksheet}
+Are all sides equally likely for the dice in Figure~\ref{fig:d14}?
+\end{worksheet}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1.0]
+\filldraw[fill=solid!62!white, draw=solidedge, line join=round] (-0.311,-0.396) -- (-0.735,-0.942) -- (0.424,-1.049) -- cycle;
+\filldraw[fill=solid!19!white, draw=solidedge, line join=round] (0.424,0.546) -- (-0.735,0.652) -- (-0.311,-0.396) -- cycle;
+\filldraw[fill=solid!62!white, draw=solidedge, line join=round] (0.735,-0.652) -- (1.159,-0.106) -- (0.424,-1.049) -- cycle;
+\filldraw[fill=solid!52!white, draw=solidedge, line join=round] (1.159,-0.106) -- (0.735,0.942) -- (0.424,0.546) -- cycle;
+\filldraw[fill=solid!34!white, draw=solidedge, line join=round] (-1.159,0.106) -- (-0.735,-0.942) -- (-0.311,-0.396) -- (-0.735,0.652) -- cycle;
+\filldraw[fill=solid!21!white, draw=solidedge, line join=round] (0.735,0.942) -- (-0.424,1.049) -- (-0.735,0.652) -- (0.424,0.546) -- cycle;
+\filldraw[fill=solid!58!white, draw=solidedge, line join=round] (0.424,-1.049) -- (1.159,-0.106) -- (0.424,0.546) -- (-0.311,-0.396) -- cycle;
+\end{tikzpicture}
+\caption{A dice with fourteen faces: six squares and eight triangles.}
+\label{fig:d14}
+\end{figure}
+
+This dice has fourteen faces; six of them are squares and eight are triangles. It looks biased, and indeed it is: the square faces (one of them is numbered $6$) are more likely than the triangular faces (one of them is numbered $14$). So it may look as though, if the faces do not all look alike, the dice can never be fair. This leads to the natural question.
+
+\begin{question}
+Is it possible to construct a dice whose faces are not all congruent, but which is still fair?
+\end{question}
+
+A natural guess is that we need the faces to have the same area. But area is not really enough. Suppose a square and a thin rectangle have the same area. We would expect the square to be preferred, because the square is more stable: a dice that lands on a narrow face may soon roll over onto a broader one. It is a little trickier than surface area. Equal areas in some sense suggest that the dice is equally likely to \emph{land} on each face, but once it lands on a face it should also \emph{stay} there. There are other difficulties too, such as how bouncy the material is. This is a difficult question.
+
+\subsection{Spherical area}
+
+In fact, what matters is not area but something else, which we now describe. Put the polyhedron inside a sphere in such a way that the centre of the polyhedron is the centre of the sphere. Take a point $x$ on the polyhedron, join it to the centre, and extend this line: the ray from the centre through $x$ hits the sphere at a point $x'$. Doing this for all the points of a face $F$ gives a region on the sphere, and the regions corresponding to the different faces cover the whole sphere. This is called \emph{projecting} the polyhedron onto the sphere (Figure~\ref{fig:projection}). Intuitively, we blow up the polyhedron from inside until it gets stretched and falls on the sphere; each face then becomes a region of the sphere. We call the area of the region corresponding to $F$ the \emphx{spherical area} of $F$.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1.15]
+\coordinate (O) at (0,0);
+\draw[black!45] (O) circle (2);
+\filldraw[fill=accent!10, draw=solidedge, thick, line join=round] (-1.15,-0.9) rectangle (1.15,0.9);
+\draw[solidedge, line width=2.2pt] (1.15,-0.9)--(1.15,0.9);
+\draw[warm!80, dashed] (O)--(38.05:2) (O)--(-38.05:2);
+\draw[warm, line width=2.6pt] (-38.05:2) arc (-38.05:38.05:2);
+\draw[-{Stealth[length=2mm]}] (O)--(16.93:1.97);
+\fill (1.15,0.35) circle (1.4pt);
+\node[font=\footnotesize, above left=-1pt] at (1.15,0.35) {$x$};
+\fill (16.93:2) circle (1.4pt);
+\node[font=\footnotesize, right] at (16.93:2) {$x'$};
+\fill (O) circle (1.4pt);
+\node[font=\footnotesize, below left=-1pt] at (O) {centre};
+\node[font=\footnotesize, text=solidedge, left] at (1.15,-0.2) {$F$};
+\node[font=\footnotesize, text=warm, right, align=left] at (-30:2.05) {projection\\of $F$};
+\end{tikzpicture}
+\caption{A slice through the centre. The ray from the centre through a point $x$ of the face $F$ meets the sphere at $x'$; the face $F$ projects onto the region of the sphere shown in red.}
+\label{fig:projection}
+\end{figure}
+
+If all the faces have the same spherical area, then the probability of the dice landing on any of the faces is the same. Here is why. Instead of throwing the dice, imagine rotating it in space very randomly and then looking at it from one fixed position. The line of sight from the centre towards us passes through one of the regions on the sphere, and so picks out a face. If we rotate randomly, this line is equally likely to pass through any part of the sphere, so the chance of picking out a given face is proportional to its spherical area. (The spherical area measures the \emph{solid angle} of the face at the centre, the three-dimensional analogue of an angle.) So spherical area is more important than surface area itself.
+
+Two remarks are in order. First, it does not matter how big the sphere is, or whether the polyhedron is inside it or outside it: changing the radius changes all the spherical areas by the same factor, so their ratios stay the same. What matters is that the centre of the polyhedron and the centre of the sphere are the same. Secondly, equal spherical areas mean that the dice is equally likely to land on each face, but it might not \emph{stay} on each face equally likely. The question of stability remains.
+
+\subsection{A fair dice with five faces}
+
+Without going into any complicated theory, here is an argument which shows that it is possible to construct a dice whose faces do not all look alike, but which is still fair.
+
+Consider a \emph{triangular prism}: there is a triangle at the bottom and a triangle at the top, and their corners are connected by straight lines. It has five faces: two triangles and three rectangles. Take the triangles to be equilateral.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1.0]
+\draw[solidedge, dashed, opacity=0.45] (0.306,-1.246) -- (0.112,-1.540) -- (-0.418,-1.325) -- cycle;
+\draw[solidedge, dashed, opacity=0.45] (0.306,1.495) -- (0.306,-1.246) -- (-0.418,-1.325) -- (-0.418,1.416) -- cycle;
+\filldraw[fill=solid!20!white, draw=solidedge, line join=round] (-0.418,1.416) -- (0.112,1.200) -- (0.306,1.495) -- cycle;
+\filldraw[fill=solid!36!white, draw=solidedge, line join=round] (-0.418,-1.325) -- (0.112,-1.540) -- (0.112,1.200) -- (-0.418,1.416) -- cycle;
+\filldraw[fill=solid!62!white, draw=solidedge, line join=round] (0.112,1.200) -- (0.112,-1.540) -- (0.306,-1.246) -- (0.306,1.495) -- cycle;
+\end{tikzpicture}\hspace{2.5cm}\begin{tikzpicture}[scale=1.0]
+\draw[solidedge, dashed, opacity=0.45] (1.225,0.474) -- (0.448,-0.975) -- (-1.673,0.086) -- cycle;
+\draw[solidedge, dashed, opacity=0.45] (1.225,0.474) -- (-1.673,0.086) -- (-1.673,0.363) -- (1.225,0.751) -- cycle;
+\filldraw[fill=solid!19!white, draw=solidedge, line join=round] (-1.673,0.363) -- (0.448,-0.698) -- (1.225,0.751) -- cycle;
+\filldraw[fill=solid!39!white, draw=solidedge, line join=round] (-1.673,0.086) -- (0.448,-0.975) -- (0.448,-0.698) -- (-1.673,0.363) -- cycle;
+\filldraw[fill=solid!62!white, draw=solidedge, line join=round] (0.448,-0.698) -- (0.448,-0.975) -- (1.225,0.474) -- (1.225,0.751) -- cycle;
+\end{tikzpicture}
+\caption{Two very biased dice. The tall prism almost always lands on a rectangular face; the flat one almost always lands on a triangular face.}
+\label{fig:prisms}
+\end{figure}
+
+A very tall, slender prism (Figure~\ref{fig:prisms}, left) is an extremely biased dice. It is very likely to land on a rectangular face and very unlikely to land on a triangular face: the chance of landing on a triangle is very close to $0$, and since there are three rectangular faces, each equally likely, the chance of landing on any particular rectangle is close to $1/3$. We can make this even worse by making the prism longer and longer. On the other hand, a very flat prism, whose height is tiny (Figure~\ref{fig:prisms}, right), is also a very biased dice, in the other direction: here the chance of landing on each triangle is roughly $1/2$, and the chance of landing on a rectangle is very close to $0$.
+
+Now imagine going from one extreme to the other, changing the height of the prism gradually. As we do so, the probability of landing on a particular triangular face goes from $0$ up to $1/2$, and the probability of landing on a particular rectangular face goes from $1/3$ down to $0$. One goes up and the other comes down, so at some point they must cross each other. (If two people walk along a road in opposite directions towards each other, at some point they have to cross each other; there is no other option.) At the height where they cross, every face has the same probability $p$, and since $2p+3p = 1$, each of the five faces has probability $1/5$. We do not know what that height is, and there is no easy way to find it, but there has to be some height at which all five faces are equally likely.
+
+One might guess that the right height is the one for which the rectangles are squares, that is, the height equals the side of the triangle. Unfortunately, at that height the square faces are still more likely than the triangles.
+
+\subsection{Making such dice}
+
+My colleague Vijay and I have constructed such a dice, which we believe is fair, using a 3D printer. We chose the dimensions so that the spherical areas of all five faces match. As explained above, matching spherical areas means that all faces are equally likely to be landed on, but not necessarily equally likely to be stayed on. We have done some tests, and there is some bias: one of the triangular faces seems to be more likely than the other. This appears to be because of the way 3D printing works: the bottom of the print is heavier than the top. A better 3D printer, or a dice cut from a block of wood, would not have this kind of bias.
+
+In practice, we start with the theoretical height, at which the spherical areas match, and test whether the dice is unbiased. If it is not, we try a slightly bigger height and a slightly smaller height, and experiment. This is not purely theoretical: this is actually how dice with an odd number of faces are created in the industry.
+
+\subsection{Odd dice}\label{sec:odd}
+
+A dice with $n$ faces is called a \emph{d$n$}. The usual cubical dice is a d6, and the prism above is a d5. The Platonic solids give d4, d6, d8, d12 and d20; all of these have an even number of faces, so dice with an odd number of faces are harder to make. One way of constructing a d3, for instance, is to write each number on two faces of a cube: instead of $1,2,3,4,5,6$ we write $1,1,2,2,3,3$, and then the d6 works as a d3. The other way is exactly what we did above: construct odd dice as prisms. A triangular prism gives a d5, and a pentagonal prism (two pentagons connected by straight lines) gives a d7. Similarly one can construct all kinds of odd dice. There are games which use odd dice; especially in tabletop role-playing games, where you throw a dice when you attack, one sees many different kinds of dice, since dice with various kinds of properties are wanted. That was pretty much my motivation too: to understand what a good dice is and what a bad dice is.
+
+\section{Triangles on a sphere}
+
+When we project the faces of a polyhedron onto a sphere, the edges become arcs, and the faces become curved polygons on the sphere. For instance, projecting a tetrahedron gives four triangles on the sphere which together cover it. Three of them meet at each vertex, so each angle of such a triangle is $360\dg/3 = 120\dg$, and the angles of each triangle add up to $360\dg$, which is much more than $180\dg$. For the octahedron, four triangles meet at each vertex, and we get triangles on the sphere all of whose angles are $90\dg$.
+
+That the angles of a triangle add up to $180\dg$ is a property that we study in Euclidean geometry, and it is not true in other kinds of geometries. In spherical (elliptic) geometry, the angles of a triangle add up to more than $180\dg$: we have ``thick'' triangles. In hyperbolic geometry they add up to less than $180\dg$: we have ``thin'' triangles (Figure~\ref{fig:geometries}). What exactly these geometries are is a difficult question, which we leave for another day.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.95]
+\draw[black!40] (0,0) circle (1.45);
+\coordinate (A) at (0,1.28); \coordinate (B) at (-1.12,-0.66); \coordinate (C) at (1.12,-0.66);
+\filldraw[fill=warm!12, draw=warm, thick, line join=round] (A) to[bend right=24] (B) to[bend right=24] (C) to[bend right=24] (A);
+\node[font=\sffamily\footnotesize, align=center] at (0,-2.05) {on a sphere\\[-1pt]{\color{black!55}angle sum $>180\dg$}};
+\end{tikzpicture}
+\hspace{1.3cm}
+\begin{tikzpicture}[scale=0.95]
+\coordinate (A) at (0,1.28); \coordinate (B) at (-1.12,-0.66); \coordinate (C) at (1.12,-0.66);
+\filldraw[fill=accent!12, draw=solidedge, thick, line join=round] (A)--(B)--(C)--cycle;
+\node[font=\sffamily\footnotesize, align=center] at (0,-2.05) {in the plane\\[-1pt]{\color{black!55}angle sum $=180\dg$}};
+\end{tikzpicture}
+\hspace{1.3cm}
+\begin{tikzpicture}[scale=0.95]
+\coordinate (A) at (0,1.28); \coordinate (B) at (-1.12,-0.66); \coordinate (C) at (1.12,-0.66);
+\filldraw[fill=accent!12, draw=solidedge, thick, line join=round] (A) to[bend left=24] (B) to[bend left=24] (C) to[bend left=24] (A);
+\node[font=\sffamily\footnotesize, align=center] at (0,-2.05) {hyperbolic\\[-1pt]{\color{black!55}angle sum $<180\dg$}};
+\end{tikzpicture}
+\caption{``Thick'' and ``thin'' triangles.}
+\label{fig:geometries}
+\end{figure}
+
+\section{Further exploration}
+
+Recall that a Platonic solid has three properties: each face is a regular polygon; all faces are congruent (\emph{face regularity}); and all vertices are congruent (\emph{vertex regularity}). If we assume only face regularity and drop the other two conditions, we get the Catalan solids: polyhedra all of whose faces are congruent, without requiring that the vertices look alike or that the faces be regular polygons.
+
+There is another family, the \emph{Archimedean solids}, and there is a duality between Archimedean solids and Catalan solids, much like the pairing between Platonic solids mentioned in Section~\ref{sec:five}. There is a lot of beautiful geometry of polyhedra here. It is too much for one lecture, but I hope you are now curious enough to look up these geometric objects and study them yourself. Here are a few things to try.
+
+\begin{enumerate}[label=\arabic*.]
+\item Check Euler's formula $V-E+F=2$ for all five Platonic solids.
+\item Find the dual of each Platonic solid, by taking the centres of the faces as vertices.
+\item Using the angle condition at the vertices, try to list the possible Catalan solids, as we did in Table~\ref{tab:platonic} for the Platonic solids.
+\item Construct your own dice (Worksheet question~2), and decide whether it is fair.
+\end{enumerate}
+
+\lecture[lec:squares]{Sums of Two Squares}{Why $\sqrt{2}$ is more special than $\sqrt{3}$}
+
+In Lecture~\ref{lec:dice} we discussed dice and some geometry related to dice. Now we take a slightly different route. It still has something to do with geometry, but it has more to do with numbers.
+
+We cannot really escape from irrational numbers. Take a right-angled triangle whose two shorter sides both have length $1$. If the hypotenuse has length $x$, then Pythagoras' theorem tells us that
+\[
+x^2 = 1^2 + 1^2 = 2, \qquad\text{so}\qquad x = \sqrt{2},
+\]
+and $\sqrt{2}$ is an irrational number. We started with integers but ended up with an irrational number, and this really shook the mathematical world. More generally, if the two shorter sides have length $n$, where $n$ is a natural number, then the hypotenuse is $n\sqrt{2}$, which is again irrational. So an isosceles right-angled triangle can never have all three sides natural numbers.
+
+Once we have $\sqrt{2}$, we cannot stop there. The \emph{square root spiral} (Figure~\ref{fig:spiral}) is constructed as follows. Start with the triangle whose sides are $1$ and $1$; its hypotenuse is $\sqrt{2}$. Now take a side of length $1$ perpendicular to this hypotenuse; by Pythagoras' theorem again, the new hypotenuse is $\sqrt{3}$. Again take a side of length $1$, and the next hypotenuse is $\sqrt{4}$; and so on. In this fashion, starting from just one length, we can construct $\sqrt{n}$ for every natural number $n$ using triangles. We are forced to look at the square roots of natural numbers, and there is no escape from them. This made some people unhappy, because they did not like irrational numbers. Pythagoras, in particular, did not like irrational numbers, which is really ironic, because it is his theorem which led to them.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1.55]
+\coordinate (O) at (0,0);
+\coordinate (P0) at (1.000,0.000);
+\coordinate (P1) at (1.000,1.000);
+\coordinate (P2) at (0.293,1.707);
+\coordinate (P3) at (-0.693,1.876);
+\coordinate (P4) at (-1.631,1.530);
+\coordinate (P5) at (-2.315,0.801);
+\coordinate (P6) at (-2.642,-0.145);
+\filldraw[fill=accent!10, draw=solidedge, line join=round] (O)--(P0)--(P1)--cycle;
+\filldraw[fill=accent!22, draw=solidedge, line join=round] (O)--(P1)--(P2)--cycle;
+\filldraw[fill=accent!10, draw=solidedge, line join=round] (O)--(P2)--(P3)--cycle;
+\filldraw[fill=accent!22, draw=solidedge, line join=round] (O)--(P3)--(P4)--cycle;
+\filldraw[fill=accent!10, draw=solidedge, line join=round] (O)--(P4)--(P5)--cycle;
+\filldraw[fill=accent!22, draw=solidedge, line join=round] (O)--(P5)--(P6)--cycle;
+\node[font=\scriptsize] at (0.592,0.408) {$\sqrt{2}$};
+\node[font=\scriptsize] at (0.298,0.968) {$\sqrt{3}$};
+\node[font=\scriptsize] at (-0.280,1.133) {$\sqrt{4}$};
+\node[font=\scriptsize] at (-0.857,0.982) {$\sqrt{5}$};
+\node[font=\scriptsize] at (-1.300,0.587) {$\sqrt{6}$};
+\node[font=\scriptsize] at (-1.539,0.046) {$\sqrt{7}$};
+\node[font=\scriptsize] at (1.125,0.563) {$1$};
+\node[font=\scriptsize] at (0.707,1.480) {$1$};
+\node[font=\scriptsize] at (-0.215,1.931) {$1$};
+\node[font=\scriptsize] at (-1.241,1.819) {$1$};
+\node[font=\scriptsize] at (-2.093,1.236) {$1$};
+\node[font=\scriptsize] at (-2.617,0.346) {$1$};
+\node[font=\scriptsize, below] at (0.5,0) {$1$};
+\end{tikzpicture}
+\caption{The square root spiral. Each new triangle has a right angle at the outer end of the previous hypotenuse and an outer side of length $1$.}
+\label{fig:spiral}
+\end{figure}
+
+\section{\texorpdfstring{$\sqrt{2}$ versus $\sqrt{3}$}{Root 2 versus root 3}}
+
+Although every $\sqrt{n}$ can be constructed using the square root spiral, there is a difference between, say, $\sqrt{2}$ and $\sqrt{3}$. We can obtain $\sqrt{2}$ as the hypotenuse of a right-angled triangle whose other two sides are natural numbers, namely $1$ and $1$. But there is no right-angled triangle whose hypotenuse is $\sqrt{3}$ and whose other two sides are both natural numbers (Figure~\ref{fig:twotriangles}). In other words:
+\[
+\text{there do not exist } n, m \in \N \text{ such that } n^2 + m^2 = 3.
+\]
+Indeed, if $n = m = 1$, then $n^2+m^2 = 2$. If one of them, say $n$, is at least $2$, then $n^2$ is at least $4$, and adding the positive number $m^2$ to it gives something bigger than $4$. So in some sense $\sqrt{2}$ is a little bit more special than $\sqrt{3}$.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1.4]
+\filldraw[fill=accent!10, draw=solidedge, thick, line join=round] (0,0)--(1.4,0)--(1.4,1.4)--cycle;
+\draw[solidedge] (1.25,0)--(1.25,0.15)--(1.4,0.15);
+\node[below, font=\footnotesize] at (0.7,0) {$1$};
+\node[right, font=\footnotesize] at (1.4,0.7) {$1$};
+\node[above left, font=\footnotesize] at (0.7,0.7) {$\sqrt{2}$};
+\end{tikzpicture}
+\hspace{2.5cm}
+\begin{tikzpicture}[scale=1.4]
+\filldraw[fill=warm!10, draw=warm, thick, line join=round] (0,0)--(1.4,0)--(1.4,1.4)--cycle;
+\draw[warm] (1.25,0)--(1.25,0.15)--(1.4,0.15);
+\node[below, font=\footnotesize] at (0.7,0) {$n$};
+\node[right, font=\footnotesize] at (1.4,0.7) {$m$};
+\node[above left, font=\footnotesize] at (0.7,0.7) {$\sqrt{3}$};
+\end{tikzpicture}
+\caption{The triangle on the left exists. The triangle on the right does not exist if $n$ and $m$ are required to be natural numbers.}
+\label{fig:twotriangles}
+\end{figure}
+
+This makes us ask the question we shall study in this lecture. The motivation is that we want to understand which square roots $\sqrt{n}$ are more natural, in the sense just described: $\sqrt{n}$ is the hypotenuse of a right-angled triangle whose other sides are natural numbers exactly when $n$ is a sum of two squares.
+
+\begin{question}
+Which natural numbers can be written as the sum of two squares?
+\end{question}
+
+The word ``two'' is important: every natural number is a sum of squares, since $n = 1^2 + 1^2 + \cdots + 1^2$.
+
+\emph{A convention.} In school we distinguish between the natural numbers and the whole numbers:
+\[
+\N = \{1, 2, 3, \dots\}, \qquad \W = \{0, 1, 2, 3, \dots\}.
+\]
+We shall allow $0$ in our sums. That is, we ask which $n \in \N$ can be written as $n = a^2 + b^2$ with $a, b \in \W$; for instance, we will write $4 = 2^2 + 0^2$. This deviates slightly from the motivation we started with, since we don't want a triangle with a side of length zero, so it is a bit of cheating. But it helps us later.
+
+\section{Experiments}
+
+Let us look at the first few numbers. Table~\ref{tab:first20} lists, for each $n$ from $1$ to $20$, a way of writing $n$ as a sum of two squares, when there is one.
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{r@{${}={}$}l@{\hspace{3.5em}}r@{${}={}$}l}
+\toprule
+$1$ & $1^2+0^2$ & $11$ & --- \\
+$2$ & $1^2+1^2$ & $12$ & --- \\
+$3$ & --- & $13$ & $3^2+2^2$ \\
+$4$ & $2^2+0^2$ & $14$ & --- \\
+$5$ & $2^2+1^2$ & $15$ & --- \\
+$6$ & --- & $16$ & $4^2+0^2$ \\
+$7$ & --- & $17$ & $4^2+1^2$ \\
+$8$ & $2^2+2^2$ & $18$ & $3^2+3^2$ \\
+$9$ & $3^2+0^2$ & $19$ & --- \\
+$10$ & $3^2+1^2$ & $20$ & $4^2+2^2$ \\
+\bottomrule
+\end{tabular}
+\caption{Sums of two squares up to $20$. A dash means that the number cannot be written as a sum of two squares.}
+\label{tab:first20}
+\end{table}
+
+How do we know, for example, that $11$ cannot be written as a sum of two squares? We should argue in a simple fashion: what are the things which we can add? Since $4^2 = 16$ and $5^2 = 25$ are too large, we can only use $3^2$, $2^2$, $1^2$ and $0^2$. If the larger square is $3^2$, the possible sums are $3^2+0^2=9$, $3^2+1^2=10$, $3^2+2^2 = 13$ and $3^2+3^2=18$; the first two are too small and the last two too big. If the larger square is at most $2^2$, the sum is at most $2^2+2^2 = 8$, which is too small. So there is nothing which gives $11$. For the same reason we cannot get $12$. Similarly, $3^2+2^2 = 13$, and the next possibility is $4^2+0^2 = 16$; nothing lies in between, so $14$ and $15$ are not possible. And $19$ is not possible: $4^2+1^2 = 17$, $3^2+3^2 = 18$ and $4^2+2^2 = 20$, and increasing any of the numbers involved only makes the sum bigger. All the sums $a^2 + b^2$ with $0 \le b \le a \le 4$ are collected in Table~\ref{tab:grid}.
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{c|ccccc}
+\toprule
+  & $b=0$ & $b=1$ & $b=2$ & $b=3$ & $b=4$ \\
+\midrule
+$a=0$ & $0$ & & & & \\
+$a=1$ & $1$ & $2$ & & & \\
+$a=2$ & $4$ & $5$ & $8$ & & \\
+$a=3$ & $9$ & $10$ & $13$ & $18$ & \\
+$a=4$ & $16$ & $17$ & $20$ & $25$ & $32$ \\
+\bottomrule
+\end{tabular}
+\caption{The values of $a^2+b^2$ for $0\le b\le a\le 4$.}
+\label{tab:grid}
+\end{table}
+
+If we list the representations in increasing order, we see a pattern:
+\[
+2^2+0^2,\ 2^2+1^2,\ 2^2+2^2,\ 3^2+0^2,\ 3^2+1^2,\ 3^2+2^2,\ 4^2+0^2,\ 4^2+1^2,\ 3^2+3^2,\ 4^2+2^2,\ \dots
+\]
+The pattern breaks in between ($3^2+3^2$ comes after $4^2+1^2$), but there is still some pattern. If you list the values like this for many more numbers, you will actually learn a lot. As of now these are just observations, and this is the kind of observation that I would like you to make.
+
+Here are some observations that one can make from such lists.
+
+\begin{observation}[Powers of two]
+Every power of $2$ is a sum of two squares. A power of $2$ is either an odd power or an even power, and
+\[
+2^{2n+1} = 2^{2n} + 2^{2n} = \left(2^n\right)^2 + \left(2^n\right)^2, \qquad
+2^{2n} = \left(2^n\right)^2 + 0^2.
+\]
+For example, $8 = 2^2+2^2$, $16 = 4^2+0^2$ and $32 = 4^2+4^2$.
+\end{observation}
+
+\begin{observation}[Perfect squares]
+If $n = m^2$ is a perfect square, then $n = m^2 + 0^2$ is a sum of two squares; for example, $9 = 3^2+0^2$. The number after a perfect square is also a sum of two squares: $m^2 + 1 = m^2 + 1^2$; for example, $10 = 3^2+1^2$.
+\end{observation}
+
+\begin{observation}[Products]\label{obs:products}
+If $n = a^2 + b^2$ and $m = c^2 + d^2$, then $nm$ is also a sum of two squares: $nm = p^2 + q^2$ for some $p$ and $q$.
+\end{observation}
+
+We do not yet know what $p$ and $q$ are; we shall see this in the next section.
+
+\section{More than one way}
+
+Let us look at a slightly larger number, $65$. It can be written as a sum of two squares in two different ways:
+\[
+65 = 1^2 + 8^2 = 4^2 + 7^2,
+\]
+since $1 + 64 = 65$ and $16 + 49 = 65$. This suggests a second question. First we asked which natural numbers can be written as sums of two squares. Now we ask: if a number can be written as a sum of two squares, can this be done in only one way, or are there several ways?
+
+\begin{question}
+When is the representation unique?
+\end{question}
+
+Here \emph{unique} means the following. Suppose $n = a^2 + b^2$ and also $n = c^2 + d^2$. We ask whether $a, b$ and $c, d$ are necessarily the same collection of numbers (with $a\le b$ and $c\le d$, say). For example, the only way of writing $2$ as a sum of two squares is $1^2 + 1^2$. But $65$ can be written using the collection $1, 8$ and also using the collection $4, 7$, which are different collections; so the representation of $65$ is not unique.
+
+This was first observed by the Greek mathematician Diophantus. Equations for which one looks for solutions in natural numbers are called \emph{Diophantine equations}, after him. He is sometimes called the father of algebra.
+
+To understand where the two representations of $65$ come from, notice that $65 = 5 \times 13$, and both factors are sums of two squares:
+\[
+65 = 5 \times 13 = \left(2^2 + 1^2\right)\left(3^2 + 2^2\right).
+\]
+Now we use the following identity, which is behind Observation~\ref{obs:products}.\footnote{This identity is often called the Brahmagupta--Fibonacci identity.}
+
+\begin{theorem}\label{thm:identity}
+For all numbers $a, b, c, d$,
+\[
+\left(a^2+b^2\right)\left(c^2+d^2\right) = (ac-bd)^2 + (ad+bc)^2 = (ad-bc)^2 + (ac+bd)^2 .
+\]
+\end{theorem}
+
+This is something you can check yourself: expand all three expressions and see that they are equal. We shall not do the computation here. Using the identity with $a = 2$, $b = 1$, $c = 3$, $d = 2$, we get
+\begin{align*}
+\left(2^2+1^2\right)\left(3^2+2^2\right) &= (2\times 3 - 1\times 2)^2 + (2 \times 2 + 1\times 3)^2 = 4^2 + 7^2, \\
+\left(2^2+1^2\right)\left(3^2+2^2\right) &= (2\times 2 - 1\times 3)^2 + (2 \times 3 + 1\times 2)^2 = 1^2 + 8^2 .
+\end{align*}
+This is exactly why we got two representations of $65$. So the observation that a product of two sums of two squares is again a sum of two squares is what gives us non-uniqueness.
+
+\begin{example}
+It is not important that the factors are primes. For instance, $10 = 3^2 + 1^2$ is not a prime, but Theorem~\ref{thm:identity} gives
+\begin{align*}
+130 = \left(3^2+1^2\right)\left(3^2+2^2\right) &= (3\times 3 - 1\times 2)^2 + (3\times 2 + 1\times 3)^2 = 7^2 + 9^2, \\
+&= (3\times 2 - 1\times 3)^2 + (3\times 3 + 1\times 2)^2 = 3^2 + 11^2 .
+\end{align*}
+\end{example}
+
+\begin{remark}[For those who know complex numbers]
+The identity in Theorem~\ref{thm:identity} looks like magic: it is complicated, and one wonders how anyone came up with it. It makes a lot more sense if you have studied complex numbers, which are numbers of the form $a + ib$, where $i = \sqrt{-1}$. We represent $a+ib$ by the point $(a,b)$ of the plane (the \emph{complex plane}, or \emph{Argand plane}), where $a$ is the real part and $b$ is the imaginary part. The \emph{modulus} (or absolute value) $|a+ib|$ is the length of the line joining $(a,b)$ to the origin, so by Pythagoras' theorem (Figure~\ref{fig:argand})
+\[
+|a+ib|^2 = a^2 + b^2 .
+\]
+For real numbers the modulus is just the absolute value, but for complex numbers it is a little bit more than that: there is no positive or negative for a complex number ($i$ is neither positive nor negative). The key fact is that the modulus respects multiplication:
+\[
+\left|(a+ib)(c+id)\right| = |a+ib|\,|c+id| .
+\]
+Since $(a+ib)(c+id) = (ac-bd) + i(ad+bc)$, squaring both sides gives the first form of the identity. But the modulus does not distinguish between $c+id$ and $d+ic$; both have modulus squared $c^2+d^2$. If we use $d+ic$ instead, we get $(a+ib)(d+ic) = (ad-bc) + i(ac+bd)$, and this gives the second form. So the two different representations come from interchanging the roles of $c$ and $d$. If you are not familiar with complex numbers, you can forget this remark; the important thing is the identity itself.
+\end{remark}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1.1]
+\draw[-{Stealth[length=2mm]}, black!60] (-0.6,0)--(3.2,0);
+\draw[-{Stealth[length=2mm]}, black!60] (0,-0.5)--(0,2.3);
+\draw[solidedge, thick] (0,0)--(2.4,1.7);
+\draw[warm, dashed] (2.4,0)--(2.4,1.7);
+\draw[solidedge] (2.25,0)--(2.25,0.15)--(2.4,0.15);
+\fill[solidedge] (2.4,1.7) circle (1.5pt);
+\node[above right, font=\footnotesize] at (2.4,1.7) {$a+ib$};
+\node[below, font=\footnotesize] at (1.2,0) {$a$};
+\node[right, font=\footnotesize] at (2.4,0.8) {$b$};
+\node[above left, font=\footnotesize] at (1.2,0.85) {$|a+ib|$};
+\end{tikzpicture}
+\caption{The modulus of $a+ib$ is the distance from the origin, so $|a+ib|^2=a^2+b^2$.}
+\label{fig:argand}
+\end{figure}
+
+The two observations about products tell us that looking at factors is a good idea, and once we start looking at factors, it is good to look at primes. So we ask: which prime numbers can be written as sums of two squares, and which cannot?
+
+\section{Primes of the form \texorpdfstring{$4k+1$}{4k+1} and \texorpdfstring{$4k+3$}{4k+3}}
+
+Every natural number can be written in one of the forms
+\[
+4k, \qquad 4k+1, \qquad 4k+2, \qquad 4k+3 .
+\]
+This is the division algorithm: given $a$ and $b$, we can write $a = bq + r$, where $q$ is the quotient and the remainder $r$ is one of $0, 1, \dots, b-1$. When we divide by $4$, the remainder is $0$, $1$, $2$ or $3$. Now $4k$ is not a prime, since $4$ divides it. A number of the form $4k+2$ is even, so it is not a prime either, unless $k=0$, which gives the prime $2$; but $2$ is a very special case. Therefore:
+
+\begin{observation}
+Every prime number other than $2$ is either of the form $4k+1$ or of the form $4k+3$.
+\end{observation}
+
+Let us go back to Table~\ref{tab:first20}. The primes which caused problems were
+\[
+3 = 4\times 0 + 3, \qquad 7 = 4\times 1+3, \qquad 11 = 4\times 2+3, \qquad 19 = 4\times 4+3,
+\]
+all of the form $4k+3$. On the other hand, the primes $5 = 4\times 1+1$, $13 = 4\times 3+1$ and $17 = 4\times 4+1$ could be written as sums of two squares. Squares of the problematic primes are not a problem: $9 = 3^2+0^2$. Neither is $45$, since
+\[
+45 = 9 \times 5 = 3^2\left(2^2 + 1^2\right) = 6^2 + 3^2 .
+\]
+Based on these examples we make the following claims.
+
+\begin{claim}\label{claim:4k1}
+If $p$ is a prime of the form $p = 4k+1$, then $p = a^2 + b^2$ for some $a, b \in \N$.
+\end{claim}
+
+\begin{claim}\label{claim:4k3}
+If $p$ is a prime of the form $p = 4k+3$, then there do not exist $a, b$ such that $a^2 + b^2 = p$.
+\end{claim}
+
+\begin{proof}[Proof of Claim~\ref{claim:4k3}]
+Look at the squares of even and odd numbers:
+\[
+(2k)^2 = 4k^2, \qquad (2k+1)^2 = 4k^2 + 4k + 1 = 4\left(k^2+k\right) + 1 .
+\]
+So the square of an even number is divisible by $4$, and the square of an odd number leaves remainder $1$ when divided by $4$. Adding two squares, there are three cases:
+\begin{align*}
+(2k)^2 + (2l)^2 &= 4(\cdots) + 0, \\
+(2k+1)^2 + (2l+1)^2 &= 4(\cdots) + 2, \\
+(2k)^2 + (2l+1)^2 &= 4(\cdots) + 1 .
+\end{align*}
+That is, the sum of two even squares leaves remainder $0$, the sum of two odd squares leaves remainder $2$, and the sum of an even square and an odd square leaves remainder $1$ when divided by $4$. The remainder can be $0$, $1$ or $2$, but it can never be $3$. Therefore a prime of the form $4k+3$ cannot be written as a sum of two squares.
+\end{proof}
+
+\begin{remark}
+The argument did not use the fact that $p$ is a prime: no natural number of the form $4k+3$, prime or not, is a sum of two squares. For instance, $15 = 4\times 3+3$ appears in Table~\ref{tab:first20} with a dash.
+\end{remark}
+
+Claim~\ref{claim:4k1} is also true, but its proof is not easy, and we shall not prove it here.\footnote{This is \emph{Fermat's theorem on sums of two squares}. Fermat stated it; the first published proof is due to Euler.}
+
+\section{Putting it together}
+
+Let us now combine these observations to get the larger statement.
+
+\emph{Products of good primes.} Suppose $n = p_1 p_2 \cdots p_k$, where each $p_i$ is a prime which is either $2$ or of the form $4k_i + 1$. Each $p_i$ is a sum of two squares: $2 = 1^2+1^2$, and the primes of the form $4k_i+1$ by Claim~\ref{claim:4k1}. By Theorem~\ref{thm:identity}, a product of two numbers which are sums of two squares is again a sum of two squares. Therefore $p_1p_2$ is a sum of two squares; so $p_1p_2p_3$ is a sum of two squares; and so on. So $n = p_1p_2\cdots p_k$ is a sum of two squares.
+
+\emph{Square factors.} If $n = a^2 + b^2$, then for any $z$,
+\[
+nz^2 = (az)^2 + (bz)^2 .
+\]
+This is exactly what we did when we wrote $45 = 3^2 \times 5$ as a sum of two squares: we expressed $5$ as a sum of two squares and multiplied by $3^2$.
+
+Combining the two: if
+\[
+n = z^2\, p_1 p_2 \cdots p_k, \qquad \text{where each } p_i \text{ is } 2 \text{ or a prime of the form } 4k_i+1,
+\]
+then $n$ is a sum of two squares. Now suppose $n$ is any natural number in which every prime factor of the form $4k+3$ occurs with an even exponent. Then all these factors can be put into the $z^2$ part, and what remains is a product of primes each of which is $2$ or of the form $4k+1$. So $n$ is a sum of two squares. This is one half of the following theorem.
+
+\begin{theorem}\label{thm:main}
+A natural number $n$ can be written as a sum of two squares if and only if the exponent of every prime factor of $n$ of the form $4k+3$ is even.
+\end{theorem}
+
+We have proved the ``if'' part, assuming Claim~\ref{claim:4k1}: if the exponent of every prime factor of the form $4k+3$ is even, then $n$ can be written as a sum of two squares. The ``only if'' part is also true, but it requires another proof. You can check the theorem against Table~\ref{tab:first20}: each of $3$, $6 = 2\times 3$, $7$, $11$, $12 = 2^2 \times 3$, $14 = 2\times 7$, $15 = 3\times 5$ and $19$ has a prime factor of the form $4k+3$ with an odd exponent, and none of them is a sum of two squares.
+
+\section{Questions to explore}
+
+It is important to understand the questions. The answers can take time; once you understand the questions, you can find many of the answers yourself, if you play with them enough.
+
+\begin{enumerate}[label=\arabic*.]
+\item Prove Claim~\ref{claim:4k1}: every prime of the form $4k+1$ is a sum of two squares.
+\item Prove the ``only if'' part of Theorem~\ref{thm:main}.
+\item When is the representation as a sum of two squares unique? Here are two guesses to test: a prime of the form $4k+1$ can be written as a sum of two squares in only one way; and a number such as $65 = 5\times 13$, which has two different prime factors of the form $4k+1$, can be written in more than one way.
+\item List the primes which are sums of two squares, and look for patterns.
+\item Which natural numbers can be written as the sum of \emph{three} squares?
+\end{enumerate}
+
+\end{document}
